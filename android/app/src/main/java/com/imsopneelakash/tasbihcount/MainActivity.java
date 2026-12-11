@@ -147,30 +147,6 @@ public class MainActivity extends Activity {
     }
 
     @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions,
-                                           int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == 8) {
-            boolean granted = false;
-            for (int result : grantResults) {
-                if (result == PackageManager.PERMISSION_GRANTED) {
-                    granted = true;
-                    break;
-                }
-            }
-            dispatchLocationEvent(granted);
-        }
-    }
-
-    private void dispatchLocationEvent(boolean granted) {
-        if (webView != null) {
-            webView.evaluateJavascript(
-                    "window.dispatchEvent(new Event('tasbih-location-"
-                            + (granted ? "granted" : "denied") + "'))", null);
-        }
-    }
-
-    @Override
     protected void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         if (webView != null) {
@@ -287,22 +263,6 @@ public class MainActivity extends Activity {
             scheduleReminder(MainActivity.this, hour, minute,
                     title == null ? "জিকিরের সময়" : title,
                     body == null ? "আজকের জিকির সম্পূর্ণ করুন" : body);
-        }
-
-        @JavascriptInterface
-        public void requestLocationPermission() {
-            runOnUiThread(() -> {
-                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
-                        == PackageManager.PERMISSION_GRANTED
-                        || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
-                                == PackageManager.PERMISSION_GRANTED) {
-                    dispatchLocationEvent(true);
-                } else {
-                    requestPermissions(new String[]{
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION}, 8);
-                }
-            });
         }
 
         @JavascriptInterface
