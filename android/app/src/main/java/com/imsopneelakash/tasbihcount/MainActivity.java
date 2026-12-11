@@ -15,10 +15,6 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import android.content.pm.PackageManager;
-import android.content.ContentValues;
-import android.os.Environment;
-import android.provider.MediaStore;
-import android.util.Base64;
 import android.os.Build;
 import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
@@ -386,27 +382,8 @@ public class MainActivity extends Activity {
             }
         }
 
-        @JavascriptInterface
-        public boolean saveCardImage(String base64Png, String filename) {
-            return saveImageToGallery(base64Png, filename) != null;
-        }
-
-        @JavascriptInterface
-        public boolean shareCardImage(String base64Png, String filename) {
-            Uri uri = saveImageToGallery(base64Png, filename);
-            if (uri == null) {
-                return false;
-            }
-            runOnUiThread(() -> {
-                Intent share = new Intent(Intent.ACTION_SEND);
-                share.setType("image/png");
-                share.putExtra(Intent.EXTRA_STREAM, uri);
-                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                startActivity(Intent.createChooser(share, "কার্ড শেয়ার করুন"));
-            });
-            return true;
-        }
-
+        
+        
         @JavascriptInterface
         public boolean saveTextFile(String content, String filename) {
             try {
