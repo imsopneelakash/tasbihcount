@@ -79,21 +79,21 @@
 
   main { position: relative; z-index: 4; text-align: center; padding: 4px 66px 0 18px; }
   #arabic { font-family: "Amiri", serif; font-weight: 700; direction: rtl;
-    font-size: clamp(2.6rem, 11vw, 4.2rem); line-height: 1.5; margin: 6px 0 0;
+    font-size: clamp(2.3rem, 9.5vw, 3.7rem); line-height: 1.45; margin: 2px 0 0;
     padding-top: .14em; /* Amiri diacritics rise above the line box */
     color: #f6c86b; text-shadow: 0 0 26px #e8a63c66, 0 2px 0 #7c540c; }
-  #tName { font-size: 1.45rem; font-weight: 600; margin: 2px 0 0; color: #fff3da; }
+  #tName { font-size: 1.35rem; font-weight: 600; margin: 2px 0 0; color: #fff3da; }
   #tMeaning { margin: 2px 0 0; color: #e8d5b5; font-size: 1.02rem; }
   #tMotivation { margin: 6px 0 0; color: #c9ab7c; font-size: .92rem; font-style: italic; }
 
-  #countWrap { margin-top: 3.2vh; }
-  #count { font-size: clamp(3rem, 14vw, 4.6rem); font-weight: 700; line-height: 1.05; color: #fff8ec;
+  #countWrap { margin-top: 1.6vh; }
+  #count { font-size: clamp(2.7rem, 12.5vw, 4.1rem); font-weight: 700; line-height: 1.05; color: #fff8ec;
     text-shadow: 0 4px 24px #00000088; font-variant-numeric: tabular-nums; }
   #count .slash { color: #c9ab7c; font-weight: 400; }
   #count .target { color: #f3d9a8; }
   #count.pop { animation: pop .22s ease; }
   @keyframes pop { 40% { transform: scale(1.07); } }
-  #segments { display: flex; gap: 5px; justify-content: center; margin: 12px auto 8px; max-width: 340px; }
+  #segments { display: flex; gap: 5px; justify-content: center; margin: 9px auto 6px; max-width: 340px; }
   .seg { flex: 1; height: 7px; border-radius: 99px; background: #ffffff1f; transition: background .4s; }
   #stageLabel { color: #e8d5b5; font-size: .95rem; }
   #roundsLine { color: #b99c6e; font-size: .88rem; margin-top: 2px; min-height: 1.2em; }
@@ -155,16 +155,16 @@
     border: 1px solid #ffffff2a; background: #00000055; color: #ffe9c4; }
   .ctl:active .circle { background: #ffffff22; }
   #serverNote { position: absolute; left: 50%; transform: translateX(-50%); z-index: 5;
-    /* stacked above the points pill (236px) and today line (208px) */
-    bottom: calc(270px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    /* stacked above the points pill (228px) and today line (200px) */
+    bottom: calc(262px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     max-width: 92%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     background: #00000066; border: 1px solid #e8b64c55; color: #f3d9a8; font-size: .8rem;
     padding: 4px 12px; border-radius: 999px; display: none; }
-  #todayLine { position: absolute; left: 0; right: 0; bottom: calc(208px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  #todayLine { position: absolute; left: 0; right: 0; bottom: calc(200px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     text-align: center; color: #b99c6e; font-size: .85rem; z-index: 4; pointer-events: none;
     transition: opacity .35s; }
   #pointsPill { position: absolute; left: 50%; transform: translateX(-50%); z-index: 4;
-    bottom: calc(236px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    bottom: calc(228px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
     background: #00000055; border: 1px solid #e8b64c44; color: #f3d9a8; font-size: .82rem;
     padding: 3px 12px; border-radius: 999px; pointer-events: none; white-space: nowrap;
     transition: opacity .35s; }
@@ -296,10 +296,66 @@
     #pointsFloat.show { opacity: 1; transform: translate(-50%, 0); }
     .bead, #walker, .sheet, .flame, .flower, #flameGlow { transition: none; }
   }
-  #pillbar { position: relative; z-index: 5; display: flex; gap: 8px; justify-content: center;
-    flex-wrap: wrap; padding: 8px 10px 12px; }
+  #pillbar { position: relative; z-index: 5; display: flex; gap: 6px; justify-content: center;
+    flex-wrap: wrap; padding: 6px 10px 8px; }
   .pill { border: 1px solid #e8b64c55; background: #00000055; color: #ffe9c4; border-radius: 999px;
-    padding: 7px 10px; font-size: .84rem; white-space: nowrap; min-height: 38px; backdrop-filter: blur(4px); }
+    padding: 6px 9px; font-size: .82rem; white-space: nowrap; min-height: 36px; backdrop-filter: blur(4px); }
+  #listenRow { display: flex; gap: 8px; justify-content: center; margin-top: 8px;
+    position: relative; z-index: 5; flex-wrap: wrap; }
+  .listen-btn { display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid #e8b64c66; background: #00000055; color: #ffe9c4;
+    border-radius: 999px; padding: 7px 14px; font-size: .9rem; min-height: 38px;
+    backdrop-filter: blur(4px); }
+  .listen-btn.speaking { background: #e8b64c; color: #2a1c05; font-weight: 700; }
+  /* Qibla compass */
+  #compassWrap { position: relative; width: min(72vw, 272px); height: min(72vw, 272px);
+    margin: 16px auto 6px; }
+  #compassDial { position: absolute; inset: 0; border-radius: 50%;
+    border: 2px solid #e8b64c88; background: radial-gradient(circle, #2a1c05 0%, #1d1308 78%);
+    box-shadow: 0 10px 34px #00000088, inset 0 0 40px #00000066; overflow: hidden; }
+  #compassRose { position: absolute; inset: 0; transition: transform .18s linear; }
+  .cardinal { position: absolute; left: 50%; top: 50%; color: #c9ab7c; font-size: .85rem;
+    font-weight: 600; transform-origin: 0 0; white-space: nowrap; }
+  .tick { position: absolute; left: 50%; top: 50%; width: 2px; height: 10px;
+    background: #e8b64c55; transform-origin: 0 0; }
+  #qiblaMarker { position: absolute; inset: 0; }
+  #qiblaMarker .kaaba { position: absolute; left: 50%; top: 9%; width: 30px; height: 30px;
+    transform: translate(-50%, -50%); background: #111; border: 1px solid #e8b64c;
+    border-radius: 5px; box-shadow: 0 0 16px #e8b64c88; }
+  #qiblaMarker .kaaba::after { content: ""; position: absolute; left: 0; right: 0; top: 6px;
+    height: 6px; background: #e8b64c; }
+  #qiblaMarker .needle { position: absolute; left: 50%; top: 16%; bottom: 50%; width: 3px;
+    transform: translateX(-50%); background: linear-gradient(180deg, #f6c86b, #e8b64c22);
+    border-radius: 2px; }
+  #compassPointer { position: absolute; left: 50%; top: -4px; transform: translateX(-50%);
+    width: 0; height: 0; border-left: 10px solid transparent; border-right: 10px solid transparent;
+    border-top: 16px solid #f6c86b; z-index: 2; filter: drop-shadow(0 2px 4px #00000088); }
+  #compassCenter { position: absolute; left: 50%; top: 50%; width: 14px; height: 14px;
+    transform: translate(-50%, -50%); border-radius: 50%; background: #e8b64c;
+    border: 2px solid #2a1c05; z-index: 2; }
+  .qibla-big { text-align: center; font-size: 1.25rem; font-weight: 700; color: #f6c86b; margin: 8px 0 2px; }
+  .qibla-guide { text-align: center; color: #e8d5b5; font-size: 1rem; margin: 2px 0 8px; }
+  .qibla-guide.aligned { color: #7fe0ab; font-weight: 700; }
+  /* Ramadan */
+  .ramadan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .ramadan-card { background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 16px;
+    padding: 14px 10px; text-align: center; }
+  .ramadan-card.next { border-color: #e8b64c; background: #e8b64c1a; }
+  .ramadan-card .k { color: #c9ab7c; font-size: .9rem; }
+  .ramadan-card .v { font-size: 1.55rem; font-weight: 700; color: #f6c86b; line-height: 1.3;
+    font-variant-numeric: tabular-nums; }
+  #ramadanCountdown { text-align: center; font-size: 1.2rem; font-weight: 700; color: #ffe9c4;
+    margin: 10px 0 4px; font-variant-numeric: tabular-nums; }
+  /* Dua collection */
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+  .chip { border: 1px solid #e8b64c55; background: #00000044; color: #ffe9c4;
+    border-radius: 999px; padding: 7px 14px; font-size: .92rem; min-height: 38px; }
+  .chip.on { background: #e8b64c; color: #2a1c05; font-weight: 700; }
+  .dua-arabic { font-family: "Amiri", serif; direction: rtl; text-align: right;
+    font-size: 1.7rem; line-height: 1.9; color: #f6c86b; margin: 8px 0; }
+  .dua-translit { font-size: 1.08rem; font-weight: 600; color: #fff3da; line-height: 1.6; }
+  .dua-meaning { color: #e8d5b5; line-height: 1.65; margin-top: 6px; }
+  .dua-ref { color: #c9ab7c; font-size: .9rem; margin-top: 10px; }
   .pill:active { background: #ffffff22; }
   #routineBar { display: none; position: relative; z-index: 6; margin: 8px auto 0; max-width: 430px;
     background: #2a1c05cc; border: 1px solid #e8b64c66; border-radius: 16px; padding: 8px 12px;
@@ -371,9 +427,12 @@
     </button>
   </header>
 
-  <nav id="pillbar" aria-label="নামাজ, আজকার ও অগ্রগতি">
+  <nav id="pillbar" aria-label="নামাজ, আজকার, কিবলা, রমজান, দোয়া ও অগ্রগতি">
     <button class="pill" id="prayerPill">নামাজের সময়</button>
     <button class="pill" id="adhkarPill">আজকার ও রুটিন</button>
+    <button class="pill" id="qiblaPill">কিবলা</button>
+    <button class="pill" id="ramadanPill">রমজান</button>
+    <button class="pill" id="duaPill">দোয়ার সংগ্রহ</button>
     <button class="pill" id="progressPill">আমার অগ্রগতি</button>
   </nav>
   <div id="routineBar">
@@ -388,6 +447,16 @@
     <p id="tName"></p>
     <p id="tMeaning"></p>
     <p id="tMotivation"></p>
+    <div id="listenRow">
+      <button class="listen-btn" id="listenBtn" aria-label="আরবি উচ্চারণ শুনুন">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/></svg>
+        <span>শুনুন</span>
+      </button>
+      <button class="listen-btn" id="shareBtn" aria-label="তসবিহর কার্ড শেয়ার করুন">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="5.5" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/></svg>
+        <span>কার্ড শেয়ার</span>
+      </button>
+    </div>
     <div id="countWrap">
       <div id="count"></div>
       <div id="segments"></div>
@@ -482,6 +551,15 @@
   </div>
   <button class="btn btn-ghost wide-btn" id="setPrayerBtn">নামাজের সময় ও রিমাইন্ডার সেটিংস</button>
   <div class="note">নামাজের সময়ের হিসাব পদ্ধতি: <b>করাচি পদ্ধতি</b> (University of Islamic Sciences, Karachi), আসর <b>হানাফি</b> নিয়মে — Aladhan থেকে আসে। শহর বদলাতে “নামাজের সময়” অংশে যান।</div>
+
+  <h2 style="margin-top:22px">ব্যাকআপ ও শেয়ার</h2>
+  <p class="sub">নিজের হিসাব সেভ করে রাখুন — ফোন বদলালে ব্যাকআপ ফাইল থেকে ফিরিয়ে আনতে পারবেন</p>
+  <button class="btn btn-gold wide-btn" id="backupDownloadBtn">ব্যাকআপ ডাউনলোড করুন</button>
+  <button class="btn btn-ghost wide-btn" id="backupImportBtn">ব্যাকআপ ফিরিয়ে আনুন</button>
+  <input type="file" id="backupFile" accept="application/json,.json" style="display:none" aria-label="ব্যাকআপ ফাইল বেছে নিন">
+  <button class="btn btn-ghost wide-btn" id="shareCardBtn">তসবিহর শেয়ার কার্ড বানান</button>
+  <p class="err" id="backupErr"></p>
+  <div class="note">ব্যাকআপ ফাইলে আপনার গণনা, প্রতিদিনের হিসাব, পয়েন্ট, streak ও সেটিংস থাকে। সুপার এডমিন পিন বা GitHub টোকেন কখনোই ব্যাকআপে যায় না।</div>
 
   <h2 style="margin-top:22px">সুপার এডমিন</h2>
   <p class="sub" id="adminSub"></p>
@@ -663,6 +741,64 @@
   </div>
 </section>
 
+<!-- Qibla compass -->
+<section class="sheet" id="sheet-qibla" aria-label="কিবলা কম্পাস">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>কিবলা কম্পাস</h2>
+  <p class="sub" id="qiblaPlace"></p>
+  <div id="compassWrap">
+    <div id="compassDial">
+      <div id="compassRose"></div>
+      <div id="qiblaMarker"><div class="needle"></div><div class="kaaba"></div></div>
+    </div>
+    <div id="compassPointer"></div>
+    <div id="compassCenter"></div>
+  </div>
+  <div class="qibla-big" id="qiblaBearing"></div>
+  <div class="qibla-guide" id="qiblaGuide"></div>
+  <button class="btn btn-gold wide-btn" id="compassPermBtn" style="display:none">কম্পাস চালু করুন</button>
+  <button class="btn btn-ghost wide-btn" id="qiblaPlaceBtn">শহর / লোকেশন বদলান</button>
+  <div class="note" id="qiblaNote"></div>
+</section>
+
+<!-- Ramadan -->
+<section class="sheet" id="sheet-ramadan" aria-label="রমজান">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>রমজান</h2>
+  <p class="sub" id="ramadanDateLine"></p>
+  <div id="ramadanBody"></div>
+  <div id="ramadanCountdown"></div>
+  <button class="btn btn-gold wide-btn" id="tarawihBtn">তারাবির পরের জিকির শুরু করুন</button>
+  <div class="note">সেহরির শেষ সময় ইমসাক অনুযায়ী (Aladhan, করাচি পদ্ধতি, আসর হানাফি)। শহর বা লোকেশন বদলাতে “নামাজের সময়” অংশে যান। সতর্কতার জন্য সেহরি শেষের কয়েক মিনিট আগেই খাওয়া শেষ করা ভালো।</div>
+</section>
+
+<!-- Dua collection -->
+<section class="sheet" id="sheet-duas" aria-label="দোয়ার সংগ্রহ">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>দোয়ার সংগ্রহ</h2>
+  <p class="sub">হিসনুল মুসলিম থেকে প্রতিদিনের দোয়া — বিষয় বেছে নিন, দোয়ায় চাপ দিলে আরবি, উচ্চারণ, অর্থ ও রেফারেন্সসহ খুলবে</p>
+  <div class="chip-row" id="duaCats"></div>
+  <div id="duaList"></div>
+</section>
+
+<!-- Dua detail -->
+<section class="sheet" id="sheet-dua-detail" aria-label="দোয়া">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2 id="duaTitle"></h2>
+  <p class="dua-arabic" id="duaArabic"></p>
+  <p class="dua-translit" id="duaTranslit"></p>
+  <p class="dua-meaning" id="duaMeaning"></p>
+  <p class="dua-ref" id="duaRef"></p>
+  <div class="form-actions">
+    <button class="btn btn-ghost" id="duaBackBtn">সব দোয়া</button>
+    <button class="btn btn-gold" id="duaListenBtn">শুনুন</button>
+  </div>
+</section>
+
 <div id="updateBanner" role="status">
   <div class="u-title" id="updateTitle"></div>
   <p class="u-notes" id="updateNotes"></p>
@@ -684,8 +820,8 @@
 <script>
 "use strict";
 /* ---------------- constants ---------------- */
-var APP_VERSION = "1.2";
-var APP_VERSION_CODE = 3;
+var APP_VERSION = "1.3";
+var APP_VERSION_CODE = 4;
 var MATERIALS = [
   { name: "গাঢ় কাঠ", light: "#c08a5a", base: "#6b3f22", dark: "#331c0c", seg: "#8a5a33" },
   { name: "কুকা কাঠ", light: "#eab27a", base: "#a8642c", dark: "#54300f", seg: "#c07f3e" },
@@ -1273,9 +1409,11 @@ $("undoBtn").addEventListener("click", function () {
   save(); render(); vibrate(12);
 });
 $("againBtn").addEventListener("click", function () {
+  stopSpeak();
   prog(active().id).count = 0; save(); render();
 });
 $("nextBtn").addEventListener("click", function () {
+  stopSpeak();
   if (routineState) { advanceRoutine(); return; }
   var t = active();
   prog(t.id).count = 0;
@@ -1298,6 +1436,7 @@ function openSheet(id) {
   placeToast();
 }
 function closeSheets(keepScrim) {
+  stopSpeak();
   document.querySelectorAll(".sheet").forEach(function (s) { s.classList.remove("show"); });
   if (!keepScrim) $("scrim").classList.remove("show");
   openSheetId = null;
@@ -1787,9 +1926,9 @@ var HADITH_BOOKS = [
   { slug: "ibnmajah", labelBn: "সুনানে ইবনে মাজাহ", sunnahSlug: "ibnmajah", inDataset: true, aliases: ["ইবনে মাজাহ","ইবন মাজাহ","ibn majah","ibnmajah"] },
   { slug: "malik", labelBn: "মুয়াত্তা মালিক", sunnahSlug: "malik", inDataset: true, aliases: ["মুয়াত্তা","মুআত্তা","muwatta"] },
   { slug: "nawawi", labelBn: "আরবাঈন নববী", sunnahSlug: "nawawi40", inDataset: true, aliases: ["আরবাঈন","চল্লিশ হাদিস","nawawi"] },
-  { slug: "riyadussalihin", labelBn: "রিয়াদুস সালেহীন", sunnahSlug: "riyadussalihin", inDataset: false, aliases: ["রিয়াদুস সালেহীন","রিয়াজুস সালেহীন","রিয়াদুস সালিহীন","riyad"] },
-  { slug: "hisnulmuslim", labelBn: "হিসনুল মুসলিম", sunnahSlug: "hisnulmuslim", inDataset: false, aliases: ["হিসনুল মুসলিম","hisnul"] },
-  { slug: "mishkat", labelBn: "মিশকাতুল মাসাবিহ", sunnahSlug: "mishkat", inDataset: false, aliases: ["মিশকাত","mishkat"] }
+  { slug: "riyadussalihin", labelBn: "রিয়াদুস সালেহীন", sunnahSlug: "riyadussalihin", inDataset: true, dataset: "ahmedbaset", file: "riyad_assalihin", aliases: ["রিয়াদুস সালেহীন","রিয়াজুস সালেহীন","রিয়াদুস সালিহীন","riyad"] },
+  { slug: "hisnulmuslim", labelBn: "হিসনুল মুসলিম", sunnahSlug: "hisnulmuslim", inDataset: true, dataset: "hisnulxml", aliases: ["হিসনুল মুসলিম","hisnul"] },
+  { slug: "mishkat", labelBn: "মিশকাতুল মাসাবিহ", sunnahSlug: "mishkat", inDataset: true, dataset: "ahmedbaset", file: "mishkat_almasabih", aliases: ["মিশকাত","mishkat"] }
 ];
 function latinDigits(s) {
   return String(s)
@@ -1909,9 +2048,69 @@ function gradeLabel(grades) {
   });
   return parts.filter(function (v, i) { return parts.indexOf(v) === i; }).join("; ");
 }
+/* Whole-book datasets (AhmedBaset/hadith-json via jsDelivr): the full
+   Arabic text of Riyadussalihin and Mishkatul Masabih, fetched once
+   per session and cached; hadiths are numbered idInBook, matching the
+   standard printed numbering. Hisnul Muslim: an XML source covering
+   duas 1-64 of 267 — found duas are compared for real, the rest stay
+   honestly "যাচাই করা যায়নি", never "not found". */
+var wholeBookCache = {};
+function fetchWholeBook(book) {
+  if (wholeBookCache[book.file]) return wholeBookCache[book.file];
+  var p = fetchJson("https://cdn.jsdelivr.net/gh/AhmedBaset/hadith-json@main/db/by_book/other_books/" +
+    book.file + ".json").then(function (r) {
+    if (!r.json || !Array.isArray(r.json.hadiths)) throw new Error("shape");
+    return r.json.hadiths;
+  });
+  wholeBookCache[book.file] = p;
+  p.catch(function () { delete wholeBookCache[book.file]; });
+  return p;
+}
+var hisnulCache = null;
+function fetchHisnulDua(number) {
+  if (!hisnulCache) {
+    hisnulCache = fetch("https://cdn.jsdelivr.net/gh/khalid-hussain/hisnulMuslimDB@master/hisnul.xml")
+      .then(function (res) {
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        return res.text();
+      }).then(function (xml) {
+        return new DOMParser().parseFromString(xml, "text/xml");
+      });
+    hisnulCache.catch(function () { hisnulCache = null; });
+  }
+  return hisnulCache.then(function (doc) {
+    var el = doc.querySelector('dua[id="' + number + '"] arabic');
+    return el ? el.textContent.replace(/\s+/g, " ").trim() : null;
+  });
+}
 function fetchHadith(book, number) {
   var label = book.labelBn + " " + bnNum(number);
   var url = "https://sunnah.com/" + book.sunnahSlug + ":" + number;
+  if (book.dataset === "ahmedbaset") {
+    return fetchWholeBook(book).then(function (hadiths) {
+      var hit = hadiths.find(function (h) { return Number(h.idInBook) === number; });
+      if (!hit) return { state: "not_found", sourceLabel: label, sourceUrl: url };
+      return { state: "found", sourceLabel: label, sourceUrl: url,
+        entry: { text: hit.arabic, grades: null,
+          translation: hit.english && hit.english.text
+            ? String(hit.english.text).slice(0, 700) : "" } };
+    }).catch(function () {
+      return { state: "error", sourceLabel: label, sourceUrl: url,
+        message: book.labelBn + "-এর সূত্রে যোগাযোগ করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার যাচাই করুন" };
+    });
+  }
+  if (book.dataset === "hisnulxml") {
+    return fetchHisnulDua(number).then(function (text) {
+      if (!text)
+        return { state: "error", sourceLabel: label, sourceUrl: url,
+          message: "হিসনুল মুসলিমের এই নম্বরের দোয়াটি আমাদের সূত্রে নেই (সূত্রে শুধু ১–৬৪ নম্বর দোয়া আছে), তাই অটোমেটিক যাচাই করা যায়নি — সুপার এডমিনকে নিজে যাচাই করতে হবে" };
+      return { state: "found", sourceLabel: label, sourceUrl: url,
+        entry: { text: text, grades: null, translation: "" } };
+    }).catch(function () {
+      return { state: "error", sourceLabel: label, sourceUrl: url,
+        message: "হিসনুল মুসলিমের সূত্রে যোগাযোগ করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার যাচাই করুন" };
+    });
+  }
   if (!book.inDataset)
     return Promise.resolve({ state: "error", sourceLabel: label, sourceUrl: url,
       message: book.labelBn + "-এর লেখা আমাদের সূত্র-ডেটাবেসে নেই, তাই অটোমেটিক যাচাই করা যায়নি — সুপার এডমিনকে নিজে যাচাই করতে হবে" });
@@ -2016,9 +2215,11 @@ function verifyReference(arabic, reference) {
     if (sim >= 0.6)
       return makeReport("verified", { confidence: Math.max(conf, 85), sourceLabel: r.sourceLabel,
         sourceUrl: r.sourceUrl, evidenceArabic: r.entry.text, grade: grade,
+        evidenceTranslation: r.entry.translation || "",
         summary: "আরবি লেখাটি উল্লেখিত হাদিসের সঙ্গে মিলেছে।" });
     return makeReport("mismatch", { confidence: conf, sourceLabel: r.sourceLabel,
       sourceUrl: r.sourceUrl, evidenceArabic: r.entry.text, grade: grade,
+      evidenceTranslation: r.entry.translation || "",
       summary: "আরবি লেখাটি উল্লেখিত হাদিসের সঙ্গে মিলছে না — রেফারেন্স নম্বর ভুল হতে পারে।" });
   });
 }
@@ -2198,11 +2399,16 @@ function volumeCount() {
 
 /* ---------------- prayer times + hijri + reminders ---------------- */
 var CITIES = [
-  { en: "Dhaka", bn: "ঢাকা" }, { en: "Chittagong", bn: "চট্টগ্রাম" },
-  { en: "Khulna", bn: "খুলনা" }, { en: "Rajshahi", bn: "রাজশাহী" },
-  { en: "Sylhet", bn: "সিলেট" }, { en: "Barisal", bn: "বরিশাল" },
-  { en: "Rangpur", bn: "রংপুর" }, { en: "Mymensingh", bn: "ময়মনসিংহ" },
-  { en: "Comilla", bn: "কুমিল্লা" }, { en: "Narayanganj", bn: "নারায়ণগঞ্জ" }
+  { en: "Dhaka", bn: "ঢাকা", lat: 23.8103, lon: 90.4125 },
+  { en: "Chittagong", bn: "চট্টগ্রাম", lat: 22.3569, lon: 91.7832 },
+  { en: "Khulna", bn: "খুলনা", lat: 22.8456, lon: 89.5403 },
+  { en: "Rajshahi", bn: "রাজশাহী", lat: 24.3745, lon: 88.6042 },
+  { en: "Sylhet", bn: "সিলেট", lat: 24.9045, lon: 91.8611 },
+  { en: "Barisal", bn: "বরিশাল", lat: 22.7010, lon: 90.3535 },
+  { en: "Rangpur", bn: "রংপুর", lat: 25.7439, lon: 89.2752 },
+  { en: "Mymensingh", bn: "ময়মনসিংহ", lat: 24.7471, lon: 90.4203 },
+  { en: "Comilla", bn: "কুমিল্লা", lat: 23.4607, lon: 91.1809 },
+  { en: "Narayanganj", bn: "নারায়ণগঞ্জ", lat: 23.6238, lon: 90.5000 }
 ];
 var PRAYERS = [
   { key: "Fajr", bn: "ফজর", period: "সকাল" },
@@ -2485,7 +2691,29 @@ var ROUTINES = [
       step("اللهُ أَكْبَرُ", "আল্লাহু আকবার", "আল্লাহ সর্বশ্রেষ্ঠ", "সহীহ মুসলিম ৫৯৫", 33),
       step("لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
         "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু", "আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই; রাজত্ব ও প্রশংসা তাঁরই, তিনি সবকিছুর ওপর ক্ষমতাবান",
-        "সহীহ মুসলিম ৫৯৫", 1)]; } }
+        "সহীহ মুসলিম ৫৯৫", 1)]; } },
+  { id: "tarawih", title: "তারাবির পরের জিকির", desc: "রমজানে তারাবি ও বিতরের পর — দরুদ ও লাইলাতুল কদরের দোয়াসহ",
+    dua: "দোয়া: রাব্বানা আতিনা ফিদ্দুনিয়া হাসানাহ, ওয়া ফিল আখিরাতি হাসানাহ, ওয়া কিনা আজাবান নার — হে আমাদের রব, দুনিয়া ও আখিরাতে কল্যাণ দিন এবং জাহান্নামের আজাব থেকে রক্ষা করুন। (সূরা বাকারা ২:২০১)",
+    steps: function () { return [
+      step("أَسْتَغْفِرُ اللهَ", "আস্তাগফিরুল্লাহ", "আমি আল্লাহর কাছে ক্ষমা চাই", "সহীহ মুসলিম ৫৯১", 3),
+      step("اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+        "আল্লাহুম্মা আনতাস সালাম", "হে আল্লাহ, আপনিই শান্তি, আপনার কাছ থেকেই শান্তি; আপনি বরকতময়, হে মহিমা ও সম্মানের অধিকারী",
+        "সহীহ মুসলিম ৫৯১", 1),
+      step("سُبْحَانَ اللهِ", "সুবহানাল্লাহ", "আল্লাহ পবিত্র ও মহিমান্বিত", "সহীহ মুসলিম ৫৯৫", 33),
+      step("الْحَمْدُ لِلَّهِ", "আলহামদুলিল্লাহ", "সমস্ত প্রশংসা আল্লাহর জন্য", "সহীহ মুসলিম ৫৯৫", 33),
+      step("اللهُ أَكْبَرُ", "আল্লাহু আকবার", "আল্লাহ সর্বশ্রেষ্ঠ", "সহীহ মুসলিম ৫৯৫", 33),
+      step("لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+        "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু", "আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই; রাজত্ব ও প্রশংসা তাঁরই, তিনি সবকিছুর ওপর ক্ষমতাবান",
+        "সহীহ মুসলিম ৫৯৫", 1),
+      step("اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَعَلَى آلِ مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى إِبْرَاهِيمَ وَعَلَى آلِ إِبْرَاهِيمَ، إِنَّكَ حَمِيدٌ مَجِيدٌ",
+        "আল্লাহুম্মা সাল্লি আলা মুহাম্মাদ", "হে আল্লাহ, মুহাম্মদ ও তাঁর পরিবারের ওপর রহমত বর্ষণ করুন, যেমন ইবরাহিম ও তাঁর পরিবারের ওপর করেছেন; নিশ্চয়ই আপনি প্রশংসিত, মহিমান্বিত",
+        "সহীহ বুখারী ৩৩৭০ • ফজিলত: সহীহ মুসলিম ৪০৮", 10),
+      step("اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+        "আল্লাহুম্মা ইন্নাকা আফুউন", "হে আল্লাহ, আপনি ক্ষমাশীল, ক্ষমা করতে ভালোবাসেন; সুতরাং আমাকে ক্ষমা করুন — লাইলাতুল কদরের দোয়া",
+        "তিরমিযী ৩৫১৩, ইবনে মাজাহ ৩৮৫০", 3),
+      step("اللَّهُمَّ إِنِّي أَسْأَلُكَ الْجَنَّةَ وَأَعُوذُ بِكَ مِنَ النَّارِ",
+        "আল্লাহুম্মা ইন্নি আসআলুকাল জান্নাহ", "হে আল্লাহ, আমি আপনার কাছে জান্নাত চাই এবং জাহান্নাম থেকে আপনার কাছে আশ্রয় চাই",
+        "তিরমিযী ২৫৭২", 3)]; } }
 ];
 var lastRoutineId = null;
 function renderAdhkar() {
@@ -2504,6 +2732,7 @@ function renderAdhkar() {
 function startRoutine(id) {
   var r = ROUTINES.find(function (x) { return x.id === id; });
   if (!r) return;
+  stopSpeak();
   lastRoutineId = id;
   var steps = r.steps().map(function (s2, i) {
     return Object.assign({}, s2, { id: "routine:" + id + ":" + i });
@@ -2525,6 +2754,7 @@ function updateRoutineBar() {
 }
 function advanceRoutine() {
   if (!routineState) return;
+  stopSpeak();
   clearTimeout(routineState.timer);
   if (routineState.index >= routineState.steps.length - 1) { finishRoutine(); return; }
   routineState.index++;
@@ -2548,6 +2778,666 @@ function exitRoutine(silent) {
   if (!silent) { render(); toast("রুটিন থেকে বের হয়েছেন"); }
 }
 
+/* ---------------- audio pronunciation (device TTS) ----------------
+   Uses the phone/browser's own Arabic voice (speechSynthesis) — no
+   audio files. If the device has no Arabic voice, say so honestly
+   instead of reading Arabic with a wrong-language voice. */
+var speakingBtn = null;
+function setSpeakLabel(btn, speaking) {
+  if (!btn) return;
+  btn.classList.toggle("speaking", speaking);
+  var span = btn.querySelector("span");
+  if (span) span.textContent = speaking ? "থামান" : "শুনুন";
+  else btn.textContent = speaking ? "থামান" : "শুনুন";
+}
+function stopSpeak() {
+  try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
+  if (speakingBtn) { setSpeakLabel(speakingBtn, false); speakingBtn = null; }
+}
+function arabicVoice() {
+  if (!window.speechSynthesis) return null;
+  var voices = speechSynthesis.getVoices() || [];
+  return voices.find(function (v) { return /^ar([-_]|$)/i.test(v.lang || ""); }) || null;
+}
+function speakArabic(text, btn) {
+  if (speakingBtn === btn) { stopSpeak(); return; }
+  stopSpeak();
+  if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
+    toast("এই ডিভাইসে উচ্চারণ শোনার সুবিধা নেই — বাংলা উচ্চারণ দেখে পড়ুন");
+    return;
+  }
+  function begin() {
+    var voice = arabicVoice();
+    if (!voice) {
+      toast("এই ফোনে আরবি কণ্ঠ (Arabic voice) নেই, তাই শোনানো যাচ্ছে না। ফোনের সেটিংসে Text-to-speech-এ আরবি ভাষা যোগ করলে শুনতে পারবেন");
+      return;
+    }
+    var clean = String(text || "").replace(/[۝ۚۖ-ۭ]/g, " ").replace(/\s+/g, " ").trim();
+    if (!clean) return;
+    var u = new SpeechSynthesisUtterance(clean);
+    u.voice = voice; u.lang = voice.lang || "ar-SA"; u.rate = 0.8; u.pitch = 1;
+    speakingBtn = btn; setSpeakLabel(btn, true);
+    u.onend = u.onerror = function () {
+      if (speakingBtn === btn) { setSpeakLabel(btn, false); speakingBtn = null; }
+    };
+    try { speechSynthesis.speak(u); } catch (e) { stopSpeak(); }
+  }
+  if ((speechSynthesis.getVoices() || []).length) { begin(); return; }
+  /* voices often load asynchronously on first use */
+  var done = false;
+  speechSynthesis.onvoiceschanged = function () {
+    if (!done) { done = true; begin(); }
+  };
+  setTimeout(function () { if (!done) { done = true; begin(); } }, 900);
+}
+
+/* ---------------- qibla compass ---------------- */
+var KAABA = { lat: 21.4225, lon: 39.8262 };
+function currentCoords() {
+  if (state.settings.city === "__loc" && state.settings.coords)
+    return { lat: state.settings.coords.lat, lon: state.settings.coords.lon,
+      label: prayerPlaceLabel() };
+  var c = CITIES.find(function (x) { return x.en === state.settings.city; }) || CITIES[0];
+  return { lat: c.lat, lon: c.lon, label: c.bn };
+}
+function qiblaBearing(lat, lon) {
+  var p1 = lat * Math.PI / 180, p2 = KAABA.lat * Math.PI / 180;
+  var dl = (KAABA.lon - lon) * Math.PI / 180;
+  var y = Math.sin(dl);
+  var x = Math.cos(p1) * Math.tan(p2) - Math.sin(p1) * Math.cos(dl);
+  return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+function distanceKm(lat, lon) {
+  var R = 6371, dLat = (KAABA.lat - lat) * Math.PI / 180;
+  var dLon = (KAABA.lon - lon) * Math.PI / 180;
+  var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos(lat * Math.PI / 180) * Math.cos(KAABA.lat * Math.PI / 180) *
+    Math.sin(dLon / 2) * Math.sin(dLon / 2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+var compassHeading = null, compassListening = false, compassTimer = null;
+function buildCompassRose() {
+  var rose = $("compassRose");
+  if (rose.dataset.built) return;
+  rose.dataset.built = "1";
+  var html = "";
+  for (var a = 0; a < 360; a += 15) {
+    var rad = a * Math.PI / 180;
+    var x = 50 + 46.5 * Math.sin(rad), y = 50 - 46.5 * Math.cos(rad);
+    html += '<div class="tick" style="left:' + x + '%;top:' + y +
+      '%;transform:translate(-50%,-50%) rotate(' + a + 'deg)' +
+      (a % 90 === 0 ? ';height:14px;background:#e8b64c' : "") + '"></div>';
+  }
+  [["উত্তর", 0], ["পূর্ব", 90], ["দক্ষিণ", 180], ["পশ্চিম", 270]].forEach(function (c) {
+    var rad = c[1] * Math.PI / 180;
+    var x = 50 + 33 * Math.sin(rad), y = 50 - 33 * Math.cos(rad);
+    html += '<div class="cardinal" style="left:' + x + '%;top:' + y +
+      '%;transform:translate(-50%,-50%)' +
+      (c[1] === 0 ? ';color:#f6c86b;font-weight:700' : "") + '">' + c[0] + "</div>";
+  });
+  rose.innerHTML = html;
+}
+function renderQibla() {
+  buildCompassRose();
+  var place = currentCoords();
+  var bearing = qiblaBearing(place.lat, place.lon);
+  var dist = Math.round(distanceKm(place.lat, place.lon));
+  $("qiblaPlace").textContent = place.label + " থেকে কাবা শরিফের দিক";
+  $("qiblaMarker").style.transform = "rotate(" + bearing + "deg)";
+  $("qiblaBearing").textContent = "কিবলা " + num(Math.round(bearing)) +
+    "°  •  মক্কা প্রায় " + num(dist.toLocaleString("en-US")) + " কিমি";
+  updateCompassGuide(bearing);
+}
+function updateCompassGuide(bearing) {
+  var place = currentCoords();
+  if (bearing === undefined) bearing = qiblaBearing(place.lat, place.lon);
+  var guide = $("qiblaGuide"), note = $("qiblaNote");
+  if (compassHeading === null) {
+    $("compassRose").style.transform = "rotate(0deg)";
+    guide.classList.remove("aligned");
+    guide.textContent = "উত্তর দিক থেকে ঘড়ির কাঁটার দিকে " +
+      num(Math.round(bearing)) + "° ঘুরলেই কিবলা";
+    note.textContent = "কম্পাস চালু হলে ফোন ঘোরান — কাবার চিহ্নটা ওপরের তিরের কাছে এলেই আপনি কিবলার দিকে মুখ করেছেন। কম্পাস না থাকলে ওপরের ডিগ্রি দেখে দিক ঠিক করুন। ধাতব জিনিস ও চুম্বক থেকে দূরে রাখলে কম্পাস ঠিকমতো কাজ করে।";
+    return;
+  }
+  $("compassRose").style.transform = "rotate(" + (-compassHeading) + "deg)";
+  var diff = ((bearing - compassHeading + 540) % 360) - 180;
+  if (Math.abs(diff) <= 5) {
+    guide.classList.add("aligned");
+    guide.textContent = "আলহামদুলিল্লাহ! আপনি কিবলার দিকে মুখ করেছেন";
+  } else {
+    guide.classList.remove("aligned");
+    guide.textContent = (diff > 0 ? "ডানদিকে " : "বামদিকে ") +
+      num(Math.round(Math.abs(diff))) + "° ঘুরুন";
+  }
+  note.textContent = "ফোনটা সমতল ধরে ধীরে ঘোরান — কাবার চিহ্ন ওপরের তিরের কাছে এলে কিবলা মিলেছে। ধাতব জিনিস ও চুম্বক থেকে দূরে রাখলে কম্পাস ঠিকমতো কাজ করে।";
+}
+function onOrientation(e) {
+  var heading = null;
+  if (typeof e.webkitCompassHeading === "number" && e.webkitCompassHeading >= 0)
+    heading = e.webkitCompassHeading;
+  else if (e.absolute && typeof e.alpha === "number")
+    heading = (360 - e.alpha) % 360;
+  else if (typeof e.alpha === "number" && compassHeading === null && e.alpha !== 0)
+    heading = (360 - e.alpha) % 360;
+  if (heading === null || isNaN(heading)) return;
+  compassHeading = heading;
+  if (openSheetId === "sheet-qibla") updateCompassGuide();
+}
+function startCompass() {
+  if (compassListening) return;
+  compassListening = true;
+  window.addEventListener("deviceorientationabsolute", onOrientation, true);
+  window.addEventListener("deviceorientation", onOrientation, true);
+}
+function openQibla() {
+  renderQibla();
+  openSheet("sheet-qibla");
+  var permBtn = $("compassPermBtn");
+  var needsPerm = window.DeviceOrientationEvent &&
+    typeof DeviceOrientationEvent.requestPermission === "function";
+  if (needsPerm && compassHeading === null) {
+    permBtn.style.display = "";
+    $("qiblaNote").textContent = "লাইভ কম্পাসের জন্য অনুমতি লাগবে — নিচের বাটনে চাপ দিয়ে অনুমতি দিন। অনুমতি না দিলেও ওপরের ডিগ্রি দেখে কিবলার দিক বুঝতে পারবেন।";
+  } else {
+    permBtn.style.display = "none";
+    startCompass();
+    clearTimeout(compassTimer);
+    compassTimer = setTimeout(function () {
+      if (compassHeading === null && openSheetId === "sheet-qibla") {
+        $("qiblaNote").textContent = "এই ডিভাইসে কম্পাস সেন্সর পাওয়া যাচ্ছে না (কম্পিউটার বা কিছু অ্যাপের ভেতরে এমন হতে পারে)। চিন্তা নেই — ওপরের ডিগ্রি অনুযায়ী উত্তর দিক থেকে ঘড়ির কাঁটার দিকে ঘুরলেই কিবলা। ফোনের ব্রাউজারে খুললে লাইভ কম্পাস পেতে পারেন।";
+      }
+    }, 2000);
+  }
+}
+
+/* ---------------- ramadan: sehri / iftar ---------------- */
+var ramadanTomorrow = null, ramadanPhase = "";
+function hijriText(hijri) {
+  if (!hijri || !hijri.month) return "";
+  return num(parseInt(hijri.day, 10) || hijri.day) + " " +
+    (HIJRI_MONTHS[(hijri.month.number || 1) - 1] || hijri.month.en) + " " +
+    num(hijri.year) + " হিজরি";
+}
+function fetchTomorrowPrayer() {
+  var placeKey = prayerPlaceKey();
+  var tomorrow = dayOffset(localDay(), 1);
+  if (ramadanTomorrow && ramadanTomorrow.day === tomorrow &&
+      ramadanTomorrow.placeKey === placeKey)
+    return Promise.resolve(ramadanTomorrow);
+  var p = tomorrow.split("-");
+  var dateStr = p[2] + "-" + p[1] + "-" + p[0];
+  var url;
+  if (state.settings.city === "__loc" && state.settings.coords) {
+    url = "https://api.aladhan.com/v1/timings/" + dateStr + "?latitude=" +
+      state.settings.coords.lat + "&longitude=" + state.settings.coords.lon +
+      "&method=1&school=1";
+  } else {
+    url = "https://api.aladhan.com/v1/timingsByCity/" + dateStr + "?city=" +
+      encodeURIComponent(state.settings.city || "Dhaka") +
+      "&country=Bangladesh&method=1&school=1";
+  }
+  return fetch(url).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function (json) {
+    var data = json && json.data;
+    if (!data || !data.timings) throw new Error("no timings");
+    ramadanTomorrow = { day: tomorrow, placeKey: placeKey,
+      timings: data.timings, hijri: (data.date && data.date.hijri) || null };
+    return ramadanTomorrow;
+  });
+}
+function ramadanState() {
+  /* returns {phase, sehri, iftar, target, label, dayLabel, hijri} or null */
+  if (!prayerData || !prayerData.timings) return null;
+  var now = new Date();
+  function at(dayOffsetDays, hm) {
+    var t = parseHM(hm);
+    if (!t) return null;
+    return new Date(now.getFullYear(), now.getMonth(),
+      now.getDate() + dayOffsetDays, t.h, t.m);
+  }
+  var sehriHM = prayerData.timings.Imsak || prayerData.timings.Fajr;
+  var iftarHM = prayerData.timings.Maghrib;
+  var sehriAt = at(0, sehriHM), iftarAt = at(0, iftarHM);
+  if (!sehriAt || !iftarAt) return null;
+  if (now < sehriAt)
+    return { phase: "sehri", sehriHM: sehriHM, iftarHM: iftarHM,
+      target: sehriAt, label: "সেহরির শেষ সময় পর্যন্ত বাকি",
+      dayLabel: "আজ", hijri: prayerData.hijri };
+  if (now < iftarAt)
+    return { phase: "iftar", sehriHM: sehriHM, iftarHM: iftarHM,
+      target: iftarAt, label: "ইফতার পর্যন্ত বাকি",
+      dayLabel: "আজ", hijri: prayerData.hijri };
+  if (ramadanTomorrow && ramadanTomorrow.day === dayOffset(localDay(), 1) &&
+      ramadanTomorrow.placeKey === prayerPlaceKey()) {
+    var tSehri = ramadanTomorrow.timings.Imsak || ramadanTomorrow.timings.Fajr;
+    return { phase: "tomorrow-sehri", sehriHM: tSehri,
+      iftarHM: ramadanTomorrow.timings.Maghrib,
+      target: at(1, tSehri), label: "আগামীকালের সেহরির শেষ সময় পর্যন্ত বাকি",
+      dayLabel: "আগামীকাল", hijri: ramadanTomorrow.hijri };
+  }
+  return { phase: "after-iftar", sehriHM: sehriHM, iftarHM: iftarHM,
+    target: null, label: "আজকের ইফতার হয়ে গেছে — আগামীকালের সেহরির সময় আনা হচ্ছে…",
+    dayLabel: "আজ", hijri: prayerData.hijri };
+}
+function renderRamadan() {
+  var st = ramadanState();
+  if (!st) {
+    $("ramadanDateLine").textContent = prayerPlaceLabel();
+    $("ramadanBody").innerHTML =
+      '<p class="sub">সেহরি ও ইফতারের সময় আনা হচ্ছে… ইন্টারনেট না থাকলে পরে আবার চেষ্টা করুন।</p>';
+    $("ramadanCountdown").textContent = "";
+    fetchPrayer().then(function () {
+      if (openSheetId === "sheet-ramadan") renderRamadan();
+    });
+    return;
+  }
+  ramadanPhase = st.phase;
+  var hijri = st.hijri;
+  var isRamadan = hijri && hijri.month && hijri.month.number === 9;
+  $("ramadanDateLine").textContent = prayerPlaceLabel() + "  •  " +
+    bnDate(localDay()) + (hijriText(hijri) ? "  •  " + hijriText(hijri) : "") +
+    (isRamadan ? "  •  রমজান মোবারক!" : "");
+  $("ramadanBody").innerHTML =
+    (isRamadan
+      ? '<p class="sub" style="color:#f6c86b;font-weight:600">আলহামদুলিল্লাহ, রমজান মাস চলছে — আজ রমজানের ' +
+        num(parseInt(hijri.day, 10) || hijri.day) + "তম দিন।</p>"
+      : '<p class="sub">এখন রমজান মাস নয়, তবু প্রতিদিনের সেহরি ও ইফতারের সময় এখানে দেখতে পাবেন — রমজান এলে এই হিসাবেই চলবে।</p>') +
+    '<div class="ramadan-grid">' +
+      '<div class="ramadan-card' + (st.phase === "sehri" || st.phase === "tomorrow-sehri" ? " next" : "") +
+        '"><div class="k">' + st.dayLabel + ' সেহরির শেষ সময়</div><div class="v">' +
+        fmt12(st.sehriHM) + "</div></div>" +
+      '<div class="ramadan-card' + (st.phase === "iftar" ? " next" : "") +
+        '"><div class="k">' + st.dayLabel + ' ইফতার (মাগরিব)</div><div class="v">' +
+        fmt12(st.iftarHM, "সন্ধ্যা") + "</div></div>" +
+    "</div>";
+  tickRamadan();
+  if (st.phase === "after-iftar") {
+    fetchTomorrowPrayer().then(function () {
+      if (openSheetId === "sheet-ramadan") renderRamadan();
+    }).catch(function () {
+      if (openSheetId === "sheet-ramadan")
+        $("ramadanCountdown").textContent =
+          "আজকের ইফতার হয়ে গেছে। আগামীকালের সেহরির সময় আনতে ইন্টারনেট লাগবে।";
+    });
+  }
+}
+function tickRamadan() {
+  var st = ramadanState();
+  if (!st) return;
+  if (st.phase !== ramadanPhase) { renderRamadan(); return; }
+  if (!st.target) { $("ramadanCountdown").textContent = st.label; return; }
+  var sec = Math.max(0, Math.floor((st.target - new Date()) / 1000));
+  var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60;
+  var pad = function (v) { return String(v).padStart(2, "0"); };
+  $("ramadanCountdown").textContent = st.label + " " +
+    num(pad(h)) + ":" + num(pad(m)) + ":" + num(pad(s2));
+}
+
+/* ---------------- dua collection (Hisnul Muslim) ---------------- */
+var DUAS = [
+  { id: "sleep", title: "ঘুম", items: [
+    { title: "ঘুমানোর আগে",
+      arabic: "بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا",
+      translit: "বিসমিকাল্লাহুম্মা আমুতু ওয়া আহইয়া",
+      meaning: "হে আল্লাহ, আপনার নামেই আমি মৃত্যুবরণ করি (ঘুমাই) এবং জীবিত হই (জাগি)।",
+      reference: "সহীহ বুখারী ৬৩২৪, সহীহ মুসলিম ২৭১১" },
+    { title: "বিছানায় শুয়ে",
+      arabic: "اللَّهُمَّ بِاسْمِكَ وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ",
+      translit: "আল্লাহুম্মা বিসমিকা ওয়াদা'তু জানবি, ওয়া বিকা আরফা'উহু, ফাইন আমসাকতা নাফসি ফারহামহা, ওয়া ইন আরসালতাহা ফাহফাজহা বিমা তাহফাজু বিহি ইবাদাকাস সালিহীন",
+      meaning: "হে আল্লাহ, আপনার নামে আমি আমার পাশ রাখলাম (শুলাম) এবং আপনারই সাহায্যে তা তুলব। যদি আপনি আমার প্রাণ রেখে দেন, তবে তার প্রতি দয়া করুন; আর যদি ফিরিয়ে দেন, তবে আপনার নেক বান্দাদের যেভাবে হেফাজত করেন, সেভাবে তাকে হেফাজত করুন।",
+      reference: "সহীহ বুখারী ৬৩২০, সহীহ মুসলিম ২৭১৪" },
+    { title: "ঘুম থেকে উঠে",
+      arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
+      translit: "আলহামদু লিল্লাহিল্লাজি আহইয়ানা বা'দা মা আমাতানা ওয়া ইলাইহিন নুশুর",
+      meaning: "সমস্ত প্রশংসা আল্লাহর, যিনি আমাদের মৃত্যুর (ঘুমের) পর জীবিত করেছেন; আর তাঁর কাছেই ফিরে যেতে হবে।",
+      reference: "সহীহ বুখারী ৬৩১২" }
+  ] },
+  { id: "food", title: "খাওয়া", items: [
+    { title: "খাওয়ার আগে",
+      arabic: "بِسْمِ اللهِ",
+      translit: "বিসমিল্লাহ",
+      meaning: "আল্লাহর নামে শুরু করছি। শুরুতে ভুলে গেলে বলুন: বিসমিল্লাহি ফি আউয়ালিহি ওয়া আখিরিহি (এর শুরু ও শেষে আল্লাহর নামে)।",
+      reference: "আবু দাউদ ৩৭৬৭, তিরমিযী ১৮৫৮" },
+    { title: "খাওয়ার পর",
+      arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنِي هَذَا، وَرَزَقَنِيهِ، مِنْ غَيْرِ حَوْلٍ مِنِّي وَلَا قُوَّةٍ",
+      translit: "আলহামদু লিল্লাহিল্লাজি আত'আমানি হাজা, ওয়া রাজাকানিহি, মিন গাইরি হাওলিম মিন্নি ওয়ালা কুওয়াহ",
+      meaning: "সমস্ত প্রশংসা আল্লাহর, যিনি আমাকে এ খাবার খাইয়েছেন ও রিজিক দিয়েছেন, আমার কোনো ক্ষমতা ও শক্তি ছাড়াই। যে এ দোয়া পড়বে, তার আগের গুনাহ মাফ করা হবে।",
+      reference: "আবু দাউদ ৪০২৩, তিরমিযী ৩৪৫৮" },
+    { title: "খাওয়া শেষে আরেকটি দোয়া",
+      arabic: "الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ، غَيْرَ مَكْفِيٍّ وَلَا مُوَدَّعٍ، وَلَا مُسْتَغْنًى عَنْهُ رَبَّنَا",
+      translit: "আলহামদু লিল্লাহি হামদান কাসিরান ত্বাইয়িবান মুবারাকান ফিহি, গাইরা মাকফিয়্যিন ওয়ালা মুওয়াদ্দা'ইন, ওয়ালা মুসতাগনান আনহু রাব্বানা",
+      meaning: "সমস্ত প্রশংসা আল্লাহর — অনেক, পবিত্র ও বরকতময় প্রশংসা; যা যথেষ্ট মনে করে ছেড়ে দেওয়ার নয়, বিদায় জানানোর নয় এবং যার থেকে অমুখাপেক্ষী হওয়ার নয়, হে আমাদের রব।",
+      reference: "সহীহ বুখারী ৫৪৫৮" }
+  ] },
+  { id: "home", title: "বাড়ি", items: [
+    { title: "বাড়ি থেকে বের হওয়ার সময়",
+      arabic: "بِسْمِ اللهِ، تَوَكَّلْتُ عَلَى اللهِ، وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ",
+      translit: "বিসমিল্লাহি, তাওয়াক্কালতু আলাল্লাহি, ওয়ালা হাওলা ওয়ালা কুওয়াতা ইল্লা বিল্লাহ",
+      meaning: "আল্লাহর নামে বের হচ্ছি, আল্লাহর ওপর ভরসা করলাম; আল্লাহ ছাড়া কোনো ক্ষমতা ও শক্তি নেই। এ দোয়া পড়লে তাকে বলা হয়: তুমি হেদায়াত পেলে, যথেষ্ট হলে ও সুরক্ষিত হলে; শয়তান তার থেকে দূরে সরে যায়।",
+      reference: "আবু দাউদ ৫০৯৫, তিরমিযী ৩৪২৬" },
+    { title: "বাড়িতে প্রবেশের সময়",
+      arabic: "بِسْمِ اللهِ وَلَجْنَا، وَبِسْمِ اللهِ خَرَجْنَا، وَعَلَى رَبِّنَا تَوَكَّلْنَا",
+      translit: "বিসমিল্লাহি ওয়ালাজনা, ওয়া বিসমিল্লাহি খারাজনা, ওয়া আলা রাব্বিনা তাওয়াক্কালনা",
+      meaning: "আল্লাহর নামে আমরা প্রবেশ করলাম, আল্লাহর নামে আমরা বের হলাম এবং আমাদের রবের ওপরই ভরসা করলাম। তারপর পরিবারের লোকদের সালাম দিন।",
+      reference: "আবু দাউদ ৫০৯৬" },
+    { title: "বাড়ি থেকে বের হয়ে",
+      arabic: "اللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ أَضِلَّ أَوْ أُضَلَّ، أَوْ أَزِلَّ أَوْ أُزَلَّ، أَوْ أَظْلِمَ أَوْ أُظْلَمَ، أَوْ أَجْهَلَ أَوْ يُجْهَلَ عَلَيَّ",
+      translit: "আল্লাহুম্মা ইন্নি আউজু বিকা আন আদিল্লা আও উদাল্লা, আও আজিল্লা আও উজাল্লা, আও আজলিমা আও উজলামা, আও আজহালা আও ইউজহালা আলাইয়্যা",
+      meaning: "হে আল্লাহ, আমি আপনার কাছে আশ্রয় চাই — যেন আমি পথভ্রষ্ট না হই বা কেউ আমাকে পথভ্রষ্ট না করে, পিছলে না যাই বা কেউ আমাকে পিছলে না দেয়, জুলুম না করি বা আমার ওপর জুলুম না হয়, মূর্খতা না করি বা আমার সঙ্গে মূর্খতা না করা হয়।",
+      reference: "আবু দাউদ ৫০৯৪, তিরমিযী ৩৪২৭" }
+  ] },
+  { id: "masjid", title: "মসজিদ", items: [
+    { title: "মসজিদে যাওয়ার পথে",
+      arabic: "اللَّهُمَّ اجْعَلْ فِي قَلْبِي نُورًا، وَفِي لِسَانِي نُورًا، وَاجْعَلْ فِي سَمْعِي نُورًا، وَاجْعَلْ فِي بَصَرِي نُورًا، وَاجْعَلْ مِنْ خَلْفِي نُورًا، وَمِنْ أَمَامِي نُورًا، وَاجْعَلْ مِنْ فَوْقِي نُورًا، وَمِنْ تَحْتِي نُورًا، اللَّهُمَّ أَعْطِنِي نُورًا",
+      translit: "আল্লাহুম্মাজ'আল ফি কালবি নুরান, ওয়া ফি লিসানি নুরান, ওয়াজ'আল ফি সাম'ই নুরান, ওয়াজ'আল ফি বাসারি নুরান, ওয়াজ'আল মিন খালফি নুরান, ওয়া মিন আমামি নুরান, ওয়াজ'আল মিন ফাওকি নুরান, ওয়া মিন তাহতি নুরান, আল্লাহুম্মা আ'তিনি নুরা",
+      meaning: "হে আল্লাহ, আমার অন্তরে নূর দিন, আমার জিহ্বায় নূর দিন, আমার কানে নূর দিন, আমার চোখে নূর দিন, আমার পেছনে নূর দিন, আমার সামনে নূর দিন, আমার ওপরে নূর দিন, আমার নিচে নূর দিন। হে আল্লাহ, আমাকে নূর দান করুন।",
+      reference: "সহীহ মুসলিম ৭৬৩" },
+    { title: "মসজিদে প্রবেশের সময়",
+      arabic: "أَعُوذُ بِاللهِ الْعَظِيمِ، وَبِوَجْهِهِ الْكَرِيمِ، وَسُلْطَانِهِ الْقَدِيمِ، مِنَ الشَّيْطَانِ الرَّجِيمِ، بِسْمِ اللهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللهِ، اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
+      translit: "আউজু বিল্লাহিল আজিমি, ওয়া বিওয়াজহিহিল কারিমি, ওয়া সুলতানিহিল কাদিমি, মিনাশ শাইতানির রাজিমি, বিসমিল্লাহি, ওয়াস সালাতু ওয়াস সালামু আলা রাসুলিল্লাহি, আল্লাহুম্মাফতাহ লি আবওয়াবা রাহমাতিক",
+      meaning: "আমি মহান আল্লাহর, তাঁর সম্মানিত সত্তার ও তাঁর চিরন্তন কর্তৃত্বের আশ্রয় চাই বিতাড়িত শয়তান থেকে। আল্লাহর নামে শুরু করছি; রাসুলুল্লাহ ﷺ-এর ওপর দরুদ ও সালাম। হে আল্লাহ, আমার জন্য আপনার রহমতের দরজাগুলো খুলে দিন।",
+      reference: "আবু দাউদ ৪৬৬, সহীহ মুসলিম ৭১৩" },
+    { title: "মসজিদ থেকে বের হওয়ার সময়",
+      arabic: "بِسْمِ اللهِ، وَالصَّلَاةُ وَالسَّلَامُ عَلَى رَسُولِ اللهِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ مِنْ فَضْلِكَ، اللَّهُمَّ اعْصِمْنِي مِنَ الشَّيْطَانِ الرَّجِيمِ",
+      translit: "বিসমিল্লাহি, ওয়াস সালাতু ওয়াস সালামু আলা রাসুলিল্লাহি, আল্লাহুম্মা ইন্নি আসআলুকা মিন ফাদলিকা, আল্লাহুম্মা'সিমনি মিনাশ শাইতানির রাজিম",
+      meaning: "আল্লাহর নামে বের হচ্ছি; রাসুলুল্লাহ ﷺ-এর ওপর দরুদ ও সালাম। হে আল্লাহ, আমি আপনার অনুগ্রহ চাই। হে আল্লাহ, বিতাড়িত শয়তান থেকে আমাকে রক্ষা করুন।",
+      reference: "সহীহ মুসলিম ৭১৩, ইবনে মাজাহ ৭৭৩" }
+  ] },
+  { id: "travel", title: "সফর", items: [
+    { title: "সফরের দোয়া",
+      arabic: "اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، اللهُ أَكْبَرُ، سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ، وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ، اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى، اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ، اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ، اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ وَعْثَاءِ السَّفَرِ، وَكَآبَةِ الْمَنْظَرِ، وَسُوءِ الْمُنْقَلَبِ فِي الْمَالِ وَالْأَهْلِ",
+      translit: "আল্লাহু আকবার, আল্লাহু আকবার, আল্লাহু আকবার, সুবহানাল্লাজি সাখখারা লানা হাজা ওয়ামা কুন্না লাহু মুকরিনীন, ওয়া ইন্না ইলা রাব্বিনা লামুনকালিবুন। আল্লাহুম্মা ইন্না নাসআলুকা ফি সাফারিনা হাজাল বিররা ওয়াত তাকওয়া, ওয়া মিনাল আমালি মা তারদা। আল্লাহুম্মা হাওউইন আলাইনা সাফারানা হাজা ওয়াতউই আন্না বু'দাহু। আল্লাহুম্মা আনতাস সাহিবু ফিস সাফারি, ওয়াল খালিফাতু ফিল আহলি। আল্লাহুম্মা ইন্নি আউজু বিকা মিন ওয়া'সাইস সাফারি, ওয়া কাআবাতিল মানজারি, ওয়া সুইল মুনকালাবি ফিল মালি ওয়াল আহল",
+      meaning: "আল্লাহ সর্বশ্রেষ্ঠ (তিনবার)। পবিত্র তিনি, যিনি এ বাহনকে আমাদের অধীন করেছেন, অথচ আমরা তা বশ করতে সক্ষম ছিলাম না; আর আমরা আমাদের রবের কাছেই ফিরে যাব। হে আল্লাহ, এ সফরে আমরা আপনার কাছে নেকি ও তাকওয়া চাই এবং এমন আমল চাই যাতে আপনি সন্তুষ্ট। হে আল্লাহ, আমাদের এ সফর সহজ করুন ও এর দূরত্ব গুটিয়ে দিন। হে আল্লাহ, আপনিই সফরের সঙ্গী এবং পরিবারের অভিভাবক। হে আল্লাহ, সফরের কষ্ট, মন খারাপ করা দৃশ্য এবং সম্পদ ও পরিবারে মন্দ পরিণতি থেকে আপনার কাছে আশ্রয় চাই।",
+      reference: "সহীহ মুসলিম ১৩৪২" },
+    { title: "কোথাও অবস্থান করলে",
+      arabic: "أَعُوذُ بِكَلِمَاتِ اللهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ",
+      translit: "আউজু বিকালিমাতিল্লাহিত তাম্মাতি মিন শাররি মা খালাক",
+      meaning: "আল্লাহর পরিপূর্ণ কালিমাসমূহের আশ্রয় চাই তিনি যা সৃষ্টি করেছেন তার অনিষ্ট থেকে। যে ব্যক্তি কোনো জায়গায় অবস্থান করে এ দোয়া পড়বে, সেখান থেকে রওনা না হওয়া পর্যন্ত কোনো কিছুই তার ক্ষতি করতে পারবে না।",
+      reference: "সহীহ মুসলিম ২৭০৮" },
+    { title: "সফর থেকে ফিরে",
+      arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ، آيِبُونَ، تَائِبُونَ، عَابِدُونَ، لِرَبِّنَا حَامِدُونَ، صَدَقَ اللهُ وَعْدَهُ، وَنَصَرَ عَبْدَهُ، وَهَزَمَ الْأَحْزَابَ وَحْدَهُ",
+      translit: "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু ওয়া হুয়া আলা কুল্লি শাইয়িন কাদীর। আয়িবুনা, তায়িবুনা, আবিদুনা, লিরাব্বিনা হামিদুন। সাদাকাল্লাহু ওয়া'দাহু, ওয়া নাসারা আবদাহু, ওয়া হাজামাল আহজাবা ওয়াহদাহ",
+      meaning: "আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই; রাজত্ব ও প্রশংসা তাঁরই, তিনি সবকিছুর ওপর ক্ষমতাবান। আমরা ফিরে আসছি, তওবা করছি, ইবাদত করছি, আমাদের রবের প্রশংসা করছি। আল্লাহ তাঁর ওয়াদা সত্য করেছেন, তাঁর বান্দাকে সাহায্য করেছেন এবং একাই সব দলকে পরাজিত করেছেন।",
+      reference: "সহীহ মুসলিম ১৩৪২" }
+  ] },
+  { id: "sick", title: "অসুস্থতা", items: [
+    { title: "অসুস্থকে দেখতে গিয়ে",
+      arabic: "لَا بَأْسَ، طَهُورٌ إِنْ شَاءَ اللهُ",
+      translit: "লা বা'সা, ত্বাহুরুন ইন শা আল্লাহ",
+      meaning: "কোনো ক্ষতি নেই; ইন শা আল্লাহ, এ অসুস্থতা গুনাহ থেকে পবিত্রকারী হবে।",
+      reference: "সহীহ বুখারী ৩৬১৬" },
+    { title: "অসুস্থের জন্য দোয়া (৭ বার)",
+      arabic: "أَسْأَلُ اللهَ الْعَظِيمَ، رَبَّ الْعَرْشِ الْعَظِيمِ، أَنْ يَشْفِيَكَ",
+      translit: "আসআলুল্লাহাল আজিমা, রাব্বাল আরশিল আজিমি, আইয়্যাশফিয়াক",
+      meaning: "আমি মহান আল্লাহর কাছে, মহান আরশের রবের কাছে চাই — তিনি যেন আপনাকে সুস্থ করে দেন। মৃত্যু উপস্থিত না হলে সাতবার এ দোয়া পড়লে আল্লাহ তাকে সুস্থতা দেন।",
+      reference: "আবু দাউদ ৩১০৬, তিরমিযী ২০৮৩" },
+    { title: "রোগমুক্তির দোয়া",
+      arabic: "اللَّهُمَّ رَبَّ النَّاسِ، أَذْهِبِ الْبَأْسَ، اشْفِ أَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا",
+      translit: "আল্লাহুম্মা রাব্বান নাসি, আজহিবিল বা'সা, ইশফি আনতাশ শাফি, লা শিফাআ ইল্লা শিফাউকা, শিফাআন লা ইউগাদিরু সাকামা",
+      meaning: "হে আল্লাহ, মানুষের রব, কষ্ট দূর করে দিন; সুস্থতা দিন, আপনিই সুস্থতাদানকারী। আপনার সুস্থতা ছাড়া কোনো সুস্থতা নেই — এমন সুস্থতা দিন যা কোনো রোগ বাকি রাখে না।",
+      reference: "সহীহ বুখারী ৫৭৪৩, সহীহ মুসলিম ২১৯১" }
+  ] }
+];
+var duaCatId = "sleep", currentDua = null;
+function renderDuas() {
+  $("duaCats").innerHTML = DUAS.map(function (c) {
+    return '<button class="chip' + (c.id === duaCatId ? " on" : "") +
+      '" data-duacat="' + c.id + '">' + esc(c.title) + "</button>";
+  }).join("");
+  $("duaCats").querySelectorAll("[data-duacat]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      duaCatId = b.dataset.duacat; renderDuas();
+    });
+  });
+  var cat = DUAS.find(function (c) { return c.id === duaCatId; }) || DUAS[0];
+  $("duaList").innerHTML = cat.items.map(function (d, i) {
+    return '<button class="tcard" data-dua="' + i + '" style="cursor:pointer">' +
+      '<div class="grow"><div class="nm">' + esc(d.title) + "</div>" +
+      '<div class="mt">' + esc(d.translit.slice(0, 70)) +
+      (d.translit.length > 70 ? "…" : "") + "</div>" +
+      '<div class="mt">' + esc(d.reference) + "</div></div>" +
+      '<span class="mini-btn">পড়ুন</span></button>';
+  }).join("");
+  $("duaList").querySelectorAll("[data-dua]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      openDua(cat.items[Number(b.dataset.dua)]);
+    });
+  });
+}
+function openDua(d) {
+  currentDua = d;
+  stopSpeak();
+  $("duaTitle").textContent = d.title;
+  $("duaArabic").textContent = d.arabic;
+  $("duaTranslit").textContent = d.translit;
+  $("duaMeaning").textContent = d.meaning;
+  $("duaRef").textContent = "রেফারেন্স: " + d.reference + " • হিসনুল মুসলিম";
+  setSpeakLabel($("duaListenBtn"), false);
+  openSheet("sheet-dua-detail");
+}
+
+/* ---------------- backup export / import ----------------
+   The backup holds only the user's own data (counts, history, points,
+   settings). The Super Admin PIN hash and GitHub token live under
+   separate keys and are never included. */
+function backupObject() {
+  return { app: "tasbih-web", kind: "backup", version: 1,
+    exportedAt: new Date().toISOString(),
+    state: { progress: state.progress, history: state.history,
+      points: state.points, seenTasbihIds: state.seenTasbihIds,
+      settings: state.settings, selectedId: state.selectedId } };
+}
+function downloadBlob(blob, filename) {
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 3000);
+}
+function shareOrDownloadFile(blob, filename, title) {
+  try {
+    var file = new File([blob], filename, { type: blob.type });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) &&
+        navigator.share) {
+      return navigator.share({ files: [file], title: title })
+        .then(function () { return "shared"; })
+        .catch(function () { downloadBlob(blob, filename); return "downloaded"; });
+    }
+  } catch (e) {}
+  downloadBlob(blob, filename);
+  return Promise.resolve("downloaded");
+}
+function downloadBackup() {
+  var text = JSON.stringify(backupObject(), null, 2);
+  var blob = new Blob([text], { type: "application/json" });
+  shareOrDownloadFile(blob, "tasbih-backup-" + localDay() + ".json",
+    "তসবিহ ব্যাকআপ").then(function () {
+    toast("ব্যাকআপ ফাইল তৈরি হয়েছে — নিরাপদ জায়গায় রেখে দিন");
+  });
+}
+function applyBackup(parsed) {
+  var s = parsed.state;
+  var next = defaultState();
+  next.progress = s.progress;
+  next.history = s.history;
+  next.points = Object.assign(defaultPoints(), s.points || {});
+  if (!Array.isArray(next.points.log)) next.points.log = [];
+  if (!Array.isArray(next.points.claimedStreak)) next.points.claimedStreak = [];
+  if (!Array.isArray(next.points.goalDays)) next.points.goalDays = [];
+  next.seenTasbihIds = Array.isArray(s.seenTasbihIds) ? s.seenTasbihIds : null;
+  next.settings = Object.assign(next.settings, s.settings || {});
+  next.settings.reminder = Object.assign(
+    { daily: false, time: "05:30", prayer: false, prayerMinutes: 10 },
+    (s.settings && s.settings.reminder) || {});
+  if (typeof s.selectedId === "string") next.selectedId = s.selectedId;
+  exitRoutine(true);
+  state = next;
+  save(); render(); renderSettings();
+  prayerData = null; loadPrayerCache(); renderPrayer(); fetchPrayer();
+  bridgeDailyReminder();
+}
+function importBackupFile(file) {
+  var err = $("backupErr");
+  err.textContent = "";
+  var reader = new FileReader();
+  reader.onerror = function () {
+    err.textContent = "ফাইলটি পড়া যায়নি — আবার চেষ্টা করুন।";
+  };
+  reader.onload = function () {
+    var parsed = null;
+    try { parsed = JSON.parse(String(reader.result || "")); } catch (e) {}
+    var ok = parsed && parsed.app === "tasbih-web" && parsed.kind === "backup" &&
+      parsed.state && typeof parsed.state === "object" &&
+      parsed.state.progress && typeof parsed.state.progress === "object" &&
+      parsed.state.history && typeof parsed.state.history === "object";
+    if (!ok) {
+      err.textContent = "এটি তসবিহ অ্যাপের সঠিক ব্যাকআপ ফাইল নয় — ব্যাকআপ ডাউনলোড থেকে পাওয়া .json ফাইলটি বেছে নিন।";
+      toast("ব্যাকআপ ফাইলটি সঠিক নয়");
+      return;
+    }
+    var days = Object.keys(parsed.state.history).length;
+    var points = (parsed.state.points && parsed.state.points.total) || 0;
+    var when = parsed.exportedAt
+      ? bnDate(String(parsed.exportedAt).slice(0, 10)) : "অজানা তারিখ";
+    confirmSheet("ব্যাকআপ ফিরিয়ে আনবেন?",
+      when + "-এর ব্যাকআপ: " + num(days) + " দিনের হিসাব, " + num(points) +
+      " পয়েন্ট। এখনকার হিসাব মুছে ব্যাকআপের হিসাব বসবে। চালিয়ে যাবেন?",
+      function () {
+        applyBackup(parsed);
+        toast("ব্যাকআপ ফিরিয়ে আনা হয়েছে — আলহামদুলিল্লাহ!");
+      }, "হ্যাঁ, ফিরিয়ে আনুন");
+  };
+  reader.readAsText(file);
+}
+
+/* ---------------- share card (canvas PNG) ---------------- */
+function wrapLines(ctx, text, maxWidth) {
+  var words = String(text || "").split(/\s+/).filter(Boolean);
+  var lines = [], line = "";
+  words.forEach(function (w) {
+    var test = line ? line + " " + w : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line); line = w;
+    } else line = test;
+  });
+  if (line) lines.push(line);
+  return lines;
+}
+function drawShareCard(t) {
+  var W = 1080, H = 1350;
+  var canvas = document.createElement("canvas");
+  canvas.width = W; canvas.height = H;
+  var ctx = canvas.getContext("2d");
+  var bg = ctx.createRadialGradient(W * 0.82, 0, 60, W * 0.5, H * 0.45, W * 1.05);
+  bg.addColorStop(0, "#3a2410"); bg.addColorStop(0.5, "#211407");
+  bg.addColorStop(1, "#140b04");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  /* soft bokeh */
+  [[150, 190, 120], [920, 300, 90], [820, 1020, 150], [170, 1080, 80],
+   [540, 120, 60]].forEach(function (b) {
+    var g = ctx.createRadialGradient(b[0], b[1], 0, b[0], b[1], b[2]);
+    g.addColorStop(0, "rgba(255,207,138,0.20)");
+    g.addColorStop(1, "rgba(255,207,138,0)");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(b[0], b[1], b[2], 0, Math.PI * 2); ctx.fill();
+  });
+  /* gold frame */
+  ctx.strokeStyle = "rgba(232,182,76,0.85)"; ctx.lineWidth = 4;
+  ctx.strokeRect(36, 36, W - 72, H - 72);
+  ctx.strokeStyle = "rgba(232,182,76,0.35)"; ctx.lineWidth = 2;
+  ctx.strokeRect(54, 54, W - 108, H - 108);
+  ctx.textAlign = "center";
+  var cx = W / 2, maxW = W - 190, y = 170;
+  ctx.fillStyle = "#c9ab7c";
+  ctx.font = "600 40px 'Hind Siliguri', sans-serif";
+  ctx.fillText("তসবিহ", cx, y);
+  y += 46;
+  ctx.fillStyle = "#e8b64c";
+  ctx.fillRect(cx - 70, y, 140, 3);
+  /* Arabic, shrunk to fit */
+  var arSize = 104, arLines = [];
+  while (arSize > 44) {
+    ctx.font = "700 " + arSize + "px 'Amiri', serif";
+    arLines = wrapLines(ctx, t.arabic, maxW);
+    if (arLines.length <= 4) break;
+    arSize -= 8;
+  }
+  ctx.direction = "rtl";
+  ctx.fillStyle = "#f6c86b";
+  ctx.shadowColor = "rgba(232,166,60,0.45)"; ctx.shadowBlur = 26;
+  y += 70 + arSize * 0.9;
+  arLines.forEach(function (line) {
+    ctx.fillText(line, cx, y);
+    y += arSize * 1.55;
+  });
+  ctx.shadowBlur = 0;
+  ctx.direction = "ltr";
+  y += 26;
+  /* transliteration */
+  ctx.fillStyle = "#fff3da";
+  var nameSize = 56;
+  ctx.font = "700 " + nameSize + "px 'Hind Siliguri', sans-serif";
+  var nameLines = wrapLines(ctx, t.name, maxW);
+  while (nameLines.length > 3 && nameSize > 36) {
+    nameSize -= 6;
+    ctx.font = "700 " + nameSize + "px 'Hind Siliguri', sans-serif";
+    nameLines = wrapLines(ctx, t.name, maxW);
+  }
+  nameLines.forEach(function (line) { ctx.fillText(line, cx, y); y += nameSize * 1.45; });
+  /* meaning */
+  if (t.meaning) {
+    y += 14;
+    ctx.fillStyle = "#e8d5b5";
+    ctx.font = "400 42px 'Hind Siliguri', sans-serif";
+    wrapLines(ctx, t.meaning, maxW).slice(0, 4).forEach(function (line) {
+      ctx.fillText(line, cx, y); y += 60;
+    });
+  }
+  /* reference + target */
+  y += 26;
+  ctx.fillStyle = "#f3d9a8";
+  ctx.font = "600 40px 'Hind Siliguri', sans-serif";
+  var refLine = (t.reference ? t.reference + "  •  " : "") +
+    "টার্গেট " + num(t.target) + " বার";
+  ctx.fillText(refLine, cx, y);
+  /* footer */
+  ctx.fillStyle = "#b99c6e";
+  ctx.font = "500 34px 'Hind Siliguri', sans-serif";
+  ctx.fillText("তসবিহ অ্যাপ", cx, H - 138);
+  ctx.font = "400 30px 'Hind Siliguri', sans-serif";
+  ctx.fillStyle = "#8a7350";
+  ctx.fillText("imsopneelakash.github.io/tasbihcount", cx, H - 92);
+  return canvas;
+}
+function shareCard() {
+  var t = active();
+  toast("কার্ড তৈরি হচ্ছে…");
+  var fontsReady = (document.fonts && document.fonts.load)
+    ? Promise.all([
+        document.fonts.load("700 90px 'Amiri'"),
+        document.fonts.load("700 56px 'Hind Siliguri'"),
+        document.fonts.load("400 42px 'Hind Siliguri'")
+      ]).catch(function () {})
+    : Promise.resolve();
+  fontsReady.then(function () {
+    var canvas = drawShareCard(t);
+    if (canvas.toBlob) {
+      canvas.toBlob(function (blob) {
+        if (!blob) { toast("কার্ড তৈরি করা যায়নি — আবার চেষ্টা করুন"); return; }
+        shareOrDownloadFile(blob, "tasbih-card.png", t.name).then(function (how) {
+          toast(how === "shared" ? "কার্ড শেয়ার করা হয়েছে"
+            : "কার্ড ডাউনলোড হয়েছে — ছবিটি শেয়ার করুন");
+        });
+      }, "image/png");
+    } else {
+      toast("এই ডিভাইসে কার্ড তৈরি করা যাচ্ছে না");
+    }
+  });
+}
+
 /* ---------------- upgrade init ---------------- */
 function initUpgrades() {
   $("prayerPill").addEventListener("click", function () {
@@ -2558,6 +3448,51 @@ function initUpgrades() {
   });
   $("progressPill").addEventListener("click", function () {
     renderProgress(); openSheet("sheet-progress");
+  });
+  $("qiblaPill").addEventListener("click", function () { openQibla(); });
+  $("ramadanPill").addEventListener("click", function () {
+    renderRamadan(); openSheet("sheet-ramadan");
+  });
+  $("duaPill").addEventListener("click", function () {
+    renderDuas(); openSheet("sheet-duas");
+  });
+  $("listenBtn").addEventListener("click", function () {
+    speakArabic(active().arabic, $("listenBtn"));
+  });
+  $("shareBtn").addEventListener("click", function () { shareCard(); });
+  $("shareCardBtn").addEventListener("click", function () { shareCard(); });
+  $("backupDownloadBtn").addEventListener("click", function () { downloadBackup(); });
+  $("backupImportBtn").addEventListener("click", function () {
+    $("backupFile").value = "";
+    $("backupFile").click();
+  });
+  $("backupFile").addEventListener("change", function (e) {
+    if (e.target.files && e.target.files[0]) importBackupFile(e.target.files[0]);
+  });
+  $("compassPermBtn").addEventListener("click", function () {
+    DeviceOrientationEvent.requestPermission().then(function (res) {
+      if (res === "granted") {
+        $("compassPermBtn").style.display = "none";
+        startCompass(); renderQibla();
+        toast("কম্পাস চালু হয়েছে — ফোন ঘোরান");
+      } else {
+        $("qiblaNote").textContent = "কম্পাসের অনুমতি দেওয়া হয়নি। চিন্তা নেই — ওপরের ডিগ্রি অনুযায়ী উত্তর দিক থেকে ঘড়ির কাঁটার দিকে ঘুরলেই কিবলা।";
+      }
+    }).catch(function () {
+      $("qiblaNote").textContent = "কম্পাস চালু করা যায়নি — ওপরের ডিগ্রি দেখে কিবলার দিক ঠিক করুন।";
+    });
+  });
+  $("qiblaPlaceBtn").addEventListener("click", function () {
+    renderPrayer(); openSheet("sheet-prayer"); fetchPrayer();
+  });
+  $("tarawihBtn").addEventListener("click", function () {
+    startRoutine("tarawih");
+  });
+  $("duaBackBtn").addEventListener("click", function () {
+    stopSpeak(); renderDuas(); openSheet("sheet-duas");
+  });
+  $("duaListenBtn").addEventListener("click", function () {
+    if (currentDua) speakArabic(currentDua.arabic, $("duaListenBtn"));
   });
   $("setPrayerBtn").addEventListener("click", function () {
     renderPrayer(); openSheet("sheet-prayer"); fetchPrayer();
@@ -2679,6 +3614,7 @@ function initUpgrades() {
   setInterval(function () {
     if (openSheetId === "sheet-prayer") renderPrayer();
     else updatePrayerPill();
+    if (openSheetId === "sheet-ramadan") tickRamadan();
     checkReminders();
   }, 1000);
   /* দিন বদলালে নতুন দিনের সময় আনুন */
