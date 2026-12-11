@@ -1,0 +1,47 @@
+name: তসবিহর সাজেশন
+description: সঠিক রেফারেন্সসহ নতুন তসবিহর সাজেশন দিন
+title: "[সাজেশন] "
+labels: ["tasbih-suggestion", "pending"]
+body:
+  - type: textarea
+    id: arabic
+    attributes:
+      label: আরবি লেখা
+      placeholder: "مثال: سُبْحَانَ اللهِ وَبِحَمْدِهِ"
+    validations:
+      required: true
+  - type: input
+    id: transliteration
+    attributes:
+      label: বাংলা উচ্চারণ
+      placeholder: "সুবহানাল্লাহি ওয়া বিহামদিহি"
+    validations:
+      required: true
+  - type: textarea
+    id: meaning
+    attributes:
+      label: বাংলা অর্থ
+    validations:
+      required: true
+  - type: input
+    id: reference
+    attributes:
+      label: সঠিক রেফারেন্স (বাধ্যতামূলক)
+      description: "যেমন: সহীহ বুখারী ৬৪০৩ অথবা সূরা বাকারা ২:২৫৫"
+      placeholder: "সহীহ মুসলিম ২৬৯৪"
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: টার্গেট সংখ্যা
+      placeholder: "33"
+    validations:
+      required: false
+  - type: textarea
+    id: ai_report
+    attributes:
+      label: AI রেফারেন্স যাচাই রিপোর্ট
+      description: "অ্যাপ/ওয়েব থেকে সাজেশন পাঠালে এই অংশ অটোমেটিক বসবে।"
+    validations:
+      required: false
