@@ -1,0 +1,73 @@
+name: Build Tasbih APK
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'index.html'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Ensure suggestion labels exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh label create "tasbih-suggestion" --color "C9A227" --description "তসবিহর সাজেশন" --force || true
+          gh label create "pending" --color "FBCA04" --description "সুপার এডমিনের সিদ্ধান্ত বাকি" --force || true
+
+      - name: Bundle web version into the app
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html android/app/src/main/assets/index.html
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build APK
+        working-directory: android
+        run: gradle assembleDebug --stacktrace
+
+      - name: Prepare APK file
+        run: |
+          mkdir -p dist
+          cp android/app/build/outputs/apk/debug/app-debug.apk dist/Tasbih.apk
+          ls -lh dist/
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tasbih-APK
+          path: dist/Tasbih.apk
+
+      - name: Publish APK to Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-latest
+          name: "তসবিহ অ্যাপ (APK)"
+          body: |
+            মোবাইলের জন্য তসবিহ অ্যাপের APK ফাইল।
+
+            **ইনস্টল:** Tasbih.apk ডাউনলোড করে ফোনে খুলুন। প্রথমবার "অজানা উৎস থেকে ইনস্টল" অনুমতি চাইলে অনুমতি দিন।
+
+            ওয়েব ভার্সন: https://imsopneelakash.github.io/tasbihcount/
+          files: dist/Tasbih.apk
