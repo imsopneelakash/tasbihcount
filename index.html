@@ -1,0 +1,1678 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#140b04" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="তসবিহ" />
+<link rel="icon" href="data:," />
+<title>তসবিহ — Tasbih Web</title>
+<script id="hatch-space-target">
+  (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const root = document.documentElement;
+    const target = params.get("hatch_target");
+    if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+    const widget = params.get("hatch_view") === "widget";
+    root.dataset.hatchView = widget ? "widget" : "app";
+    if (widget) {
+      root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+      root.dataset.hatchInstance = params.get("hatch_instance") || "";
+      const sizes = ["small", "medium", "large", "watch", "watch_round"];
+      root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+      const style = document.createElement("style");
+      style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+      document.head.prepend(style);
+    }
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font-family: "Hind Siliguri", system-ui, sans-serif;
+    background: #140b04; color: #fff8ec; overflow: hidden;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button { font-family: inherit; cursor: pointer; min-height: 2.25rem; }
+  input, textarea, select { font-family: inherit; font-size: 1rem; }
+
+  #stage {
+    position: relative; height: 100dvh; max-width: 560px; margin: 0 auto;
+    overflow: hidden; user-select: none; cursor: pointer;
+    transition: background 1.2s ease;
+  }
+  @media (min-width: 700px) {
+    #stage { border-left: 1px solid #ffffff14; border-right: 1px solid #ffffff14; }
+  }
+  .bokeh { position: absolute; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, #ffcf8a33 0%, #ffcf8a11 55%, transparent 72%);
+    animation: drift 9s ease-in-out infinite alternate; }
+  @keyframes drift { from { transform: translateY(0) scale(1); } to { transform: translateY(-16px) scale(1.08); } }
+
+  #beads { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+  .bead { position: absolute; width: 54px; height: 54px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    transition: left .45s cubic-bezier(.3,1.4,.5,1), top .45s cubic-bezier(.3,1.4,.5,1), box-shadow .3s;
+    box-shadow: inset -6px -8px 14px #00000055, 0 6px 14px #00000066; }
+  .bead::after { content: ""; position: absolute; left: 22%; top: 14%; width: 30%; height: 20%;
+    border-radius: 50%; background: #ffffffcc; filter: blur(2px); transform: rotate(-24deg); }
+  .bead.current { box-shadow: 0 0 34px 8px #ffcf8a88, inset -6px -8px 14px #00000044, 0 6px 14px #00000066; }
+  #string { position: absolute; height: 3px; background: linear-gradient(90deg, transparent, #d9b87888, #d9b878cc);
+    transform-origin: 0 50%; pointer-events: none; border-radius: 2px; }
+
+  header { position: relative; z-index: 5; display: flex; align-items: center; gap: 8px;
+    padding: calc(10px + env(safe-area-inset-top, 0px)) 14px 4px; }
+  .icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #ffffff2a;
+    background: #00000044; color: #ffe9c4; display: grid; place-items: center; flex: none; }
+  .icon-btn:active { background: #ffffff22; }
+  #refLine { flex: 1; text-align: center; font-size: .92rem; color: #f3d9a8; letter-spacing: .02em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #adminBadge { display: none; font-size: .72rem; background: #e8b64c; color: #2a1c05;
+    padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+
+  main { position: relative; z-index: 4; text-align: center; padding: 2vh 66px 0 18px; }
+  #arabic { font-family: "Amiri", serif; font-weight: 700; direction: rtl;
+    font-size: clamp(2.6rem, 11vw, 4.2rem); line-height: 1.5; margin: 0;
+    color: #f6c86b; text-shadow: 0 0 26px #e8a63c66, 0 2px 0 #7c540c; }
+  #tName { font-size: 1.45rem; font-weight: 600; margin: 2px 0 0; color: #fff3da; }
+  #tMeaning { margin: 2px 0 0; color: #e8d5b5; font-size: 1.02rem; }
+  #tMotivation { margin: 6px 0 0; color: #c9ab7c; font-size: .92rem; font-style: italic; }
+
+  #countWrap { margin-top: 3.2vh; }
+  #count { font-size: clamp(3rem, 14vw, 4.6rem); font-weight: 700; line-height: 1.05; color: #fff8ec;
+    text-shadow: 0 4px 24px #00000088; font-variant-numeric: tabular-nums; }
+  #count .slash { color: #c9ab7c; font-weight: 400; }
+  #count .target { color: #f3d9a8; }
+  #count.pop { animation: pop .22s ease; }
+  @keyframes pop { 40% { transform: scale(1.07); } }
+  #segments { display: flex; gap: 5px; justify-content: center; margin: 12px auto 8px; max-width: 340px; }
+  .seg { flex: 1; height: 7px; border-radius: 99px; background: #ffffff1f; transition: background .4s; }
+  #stageLabel { color: #e8d5b5; font-size: .95rem; }
+  #roundsLine { color: #b99c6e; font-size: .88rem; margin-top: 2px; min-height: 1.2em; }
+
+  #complete { display: none; position: relative; z-index: 6; margin: 14px auto 0; max-width: 400px;
+    background: #2a1c05cc; border: 1px solid #e8b64c88; border-radius: 16px; padding: 12px 14px;
+    backdrop-filter: blur(6px); }
+  #complete.show { display: block; animation: rise .35s ease; }
+  @keyframes rise { from { transform: translateY(10px); opacity: 0; } }
+  #complete p { margin: 0 0 10px; font-weight: 600; color: #ffe9c4; }
+  .btn-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 999px; padding: 10px 18px; font-size: 1rem; font-weight: 600; min-height: 44px; }
+  .btn-gold { background: linear-gradient(180deg, #f6c86b, #e8a63c); color: #2a1c05; }
+  .btn-ghost { background: #ffffff14; color: #ffe9c4; border: 1px solid #ffffff33; }
+  .btn-danger { background: #7e2a1e; color: #ffe3da; }
+  .btn:disabled { opacity: .55; cursor: default; }
+
+  #bridgeZone { position: absolute; left: 0; right: 0; bottom: 108px; height: 92px; z-index: 3; pointer-events: none; }
+  #bridgeLine { position: absolute; left: 4%; right: 4%; bottom: 44px; height: 3px;
+    background: linear-gradient(90deg, #8a5a33, #d9b878, #8a5a33); border-radius: 2px;
+    box-shadow: 0 0 10px #e8a63c55; }
+  #walker { position: absolute; bottom: 46px; width: 30px; height: 44px; transform: translateX(-50%);
+    transition: left .45s ease; }
+  #walker .leg { transform-origin: 15px 26px; }
+  #walker.walking .leg-a { animation: swing .45s ease; }
+  #walker.walking .leg-b { animation: swing .45s ease reverse; }
+  #walker.walking .body-g { animation: bob .45s ease; }
+  @keyframes swing { 0% { transform: rotate(0); } 50% { transform: rotate(26deg); } 100% { transform: rotate(0); } }
+  @keyframes bob { 50% { transform: translateY(-2.5px); } }
+  #flames { position: absolute; left: 0; right: 0; bottom: -6px; height: 52px; display: flex;
+    justify-content: space-around; align-items: flex-end; overflow: hidden; }
+  .flame { width: 34px; height: 52px; flex: none; transform-origin: 50% 100%;
+    animation: flick 1.1s ease-in-out infinite alternate; opacity: .92; }
+  @keyframes flick { from { transform: scaleY(.82) skewX(-3deg); } to { transform: scaleY(1.12) skewX(3deg); } }
+  #flameGlow { position: absolute; left: 0; right: 0; bottom: 0; height: 70px;
+    background: radial-gradient(90% 100% at 50% 110%, #ff7a1e55 0%, transparent 70%); }
+
+  #controls { position: absolute; left: 0; right: 0; z-index: 5;
+    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: flex; align-items: center; justify-content: center; gap: 14px; padding: 0 16px; }
+  .ctl { display: flex; flex-direction: column; align-items: center; gap: 2px; background: none; border: 0;
+    color: #e8d5b5; font-size: .8rem; padding: 4px 8px; min-width: 64px; }
+  .ctl .circle { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center;
+    border: 1px solid #ffffff2a; background: #00000055; color: #ffe9c4; }
+  .ctl:active .circle { background: #ffffff22; }
+  #serverNote { position: absolute; left: 50%; transform: translateX(-50%); z-index: 5;
+    bottom: calc(234px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    max-width: 92%; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    background: #00000066; border: 1px solid #e8b64c55; color: #f3d9a8; font-size: .8rem;
+    padding: 4px 12px; border-radius: 999px; display: none; }
+  #todayLine { position: absolute; left: 0; right: 0; bottom: calc(208px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    text-align: center; color: #b99c6e; font-size: .85rem; z-index: 4; pointer-events: none; }
+
+  /* Sheets */
+  #scrim { position: fixed; inset: 0; background: #000000aa; z-index: 20; display: none; }
+  #scrim.show { display: block; }
+  .sheet { position: fixed; left: 50%; transform: translate(-50%, 105%); bottom: 0; z-index: 21;
+    width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
+    background: #1d1308; border: 1px solid #e8b64c33; border-bottom: 0;
+    border-radius: 22px 22px 0 0; padding: 10px 18px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transition: transform .32s cubic-bezier(.3,1,.4,1); }
+  .sheet.show { transform: translate(-50%, 0); }
+  .grab { width: 44px; height: 5px; border-radius: 99px; background: #ffffff33; margin: 2px auto 12px; }
+  .sheet h2 { margin: 0 0 4px; font-size: 1.3rem; color: #ffe9c4; }
+  .sheet .sub { margin: 0 0 14px; color: #c9ab7c; font-size: .92rem; }
+  .sheet .close-x { position: absolute; top: 14px; right: 14px; }
+
+  .tcard { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
+    background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 16px; padding: 12px 14px;
+    color: #fff8ec; margin-bottom: 10px; }
+  .tcard.active { border-color: #e8b64c; background: #e8b64c1a; }
+  .tcard .ar { font-family: "Amiri", serif; font-size: 1.5rem; color: #f6c86b; direction: rtl;
+    min-width: 92px; text-align: center; line-height: 1.4; }
+  .tcard .nm { font-weight: 600; font-size: 1.05rem; }
+  .tcard .mt { color: #c9ab7c; font-size: .85rem; }
+  .tcard .grow { flex: 1; min-width: 0; }
+  .mini-btn { border: 1px solid #ffffff2a; background: #00000044; color: #ffe9c4; border-radius: 10px;
+    padding: 6px 10px; font-size: .85rem; min-height: 36px; }
+  .mini-btn.danger { color: #ffb4a2; }
+
+  label.f { display: block; margin: 12px 0 4px; color: #e8d5b5; font-size: .92rem; font-weight: 500; }
+  label.f .req { color: #ff9d7a; }
+  .inp { width: 100%; background: #00000055; border: 1px solid #ffffff2a; border-radius: 12px;
+    color: #fff8ec; padding: 11px 12px; }
+  .inp:focus { outline: 2px solid #e8b64c88; border-color: #e8b64c; }
+  textarea.inp { min-height: 64px; resize: vertical; }
+  .inp.arabic-inp { font-family: "Amiri", serif; font-size: 1.4rem; direction: rtl; text-align: right; }
+  .err { color: #ffb4a2; font-size: .9rem; margin: 8px 0 0; min-height: 1.2em; }
+  .form-actions { display: flex; gap: 8px; margin-top: 16px; }
+  .form-actions .btn { flex: 1; }
+
+  .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 2px; border-bottom: 1px solid #ffffff14; }
+  .set-row .lbl { font-size: 1rem; }
+  .set-row .hint { color: #b99c6e; font-size: .83rem; }
+  .switch { position: relative; width: 52px; height: 32px; flex: none; display: inline-block; }
+  .switch input { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; margin: 0;
+    border-radius: 99px; background: #ffffff26; cursor: pointer; position: relative; transition: background .25s; }
+  .switch input::after { content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px;
+    border-radius: 50%; background: #e8d5b5; transition: transform .25s; }
+  .switch input:checked { background: #c07f3e; }
+  .switch input:checked::after { transform: translateX(20px); background: #fff3da; }
+  .switch .track { display: none; }
+  .seg-ctl { display: flex; background: #00000055; border: 1px solid #ffffff2a; border-radius: 999px; padding: 3px; }
+  .seg-ctl button { border: 0; background: none; color: #c9ab7c; padding: 6px 14px; border-radius: 999px; font-size: .92rem; min-height: 36px; }
+  .seg-ctl button.on { background: #e8b64c; color: #2a1c05; font-weight: 700; }
+  .note { background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 12px; padding: 10px 12px;
+    color: #e8d5b5; font-size: .9rem; margin-top: 14px; line-height: 1.55; }
+  .wide-btn { width: 100%; margin-top: 12px; }
+
+  .report { border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: .93rem; line-height: 1.6;
+    border: 1px solid #ffffff22; background: #00000044; }
+  .report.verified { border-color: #35b06f88; }
+  .report.mismatch { border-color: #e05a4a99; }
+  .report.not_found, .report.unverified { border-color: #e8b64c77; }
+  .report .r-head { font-weight: 700; font-size: 1.02rem; }
+  .report.verified .r-head { color: #7fe0ab; }
+  .report.mismatch .r-head { color: #ff9d8a; }
+  .report.not_found .r-head, .report.unverified .r-head { color: #f6c86b; }
+  .report .evidence { font-family: "Amiri", serif; direction: rtl; text-align: right; font-size: 1.25rem;
+    color: #ffe9c4; line-height: 1.9; margin: 6px 0; max-height: 150px; overflow-y: auto; }
+  .report a { color: #f6c86b; }
+  .spin { display: inline-block; width: 16px; height: 16px; border: 2px solid #e8b64c44;
+    border-top-color: #e8b64c; border-radius: 50%; animation: sp .8s linear infinite; vertical-align: -3px; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+
+  .hist-row { display: flex; justify-content: space-between; padding: 8px 2px; border-bottom: 1px solid #ffffff12; color: #e8d5b5; }
+  #toast { position: fixed; left: 50%; bottom: calc(110px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translate(-50%, 16px); z-index: 40; background: #2a1c05f0; color: #ffe9c4;
+    border: 1px solid #e8b64c66; border-radius: 999px; padding: 10px 18px; font-size: .95rem;
+    opacity: 0; pointer-events: none; transition: all .3s; max-width: 92vw; text-align: center; }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  @media (prefers-reduced-motion: reduce) {
+    .bokeh, .flame { animation: none; }
+    .bead, #walker, .sheet { transition: none; }
+  }
+  #widget { display: none; }
+  html[data-hatch-view="widget"] body { background: transparent; padding: 0; }
+  html[data-hatch-view="widget"] #stage, html[data-hatch-view="widget"] .sheet,
+  html[data-hatch-view="widget"] #scrim, html[data-hatch-view="widget"] #toast { display: none !important; }
+  html[data-hatch-view="widget"] #widget { display: flex; flex-direction: column; justify-content: center;
+    height: 100dvh; padding: 16px 24px; text-align: center; color: #fff8ec;
+    background: radial-gradient(120% 100% at 80% 0%, #3a2410 0%, #140b04 100%); }
+  #wArabic { font-family: "Amiri", serif; font-weight: 700; color: #f6c86b; direction: rtl;
+    font-size: 30px; line-height: 1.5; margin: 0; }
+  #wName { font-size: 14px; color: #e8d5b5; margin: 2px 0 0; }
+  #wCount { font-size: 30px; font-weight: 700; line-height: 34px; margin: 4px 0 0; }
+  #wToday { font-size: 12px; color: #b99c6e; margin: 2px 0 0; }
+  html[data-hatch-size="small"] #wName, html[data-hatch-size="small"] #wToday,
+  html[data-hatch-size="watch"] #wName, html[data-hatch-size="watch"] #wToday,
+  html[data-hatch-size="watch_round"] #wName, html[data-hatch-size="watch_round"] #wToday { display: none; }
+  html[data-hatch-size="small"] #widget, html[data-hatch-size="watch"] #widget,
+  html[data-hatch-size="watch_round"] #widget { padding: 12px 16px; }
+  html[data-hatch-size="small"] #wArabic, html[data-hatch-size="watch"] #wArabic,
+  html[data-hatch-size="watch_round"] #wArabic { font-size: 21px; line-height: 1.35; }
+  html[data-hatch-size="large"] #wArabic { font-size: 40px; }
+  html[data-hatch-size="large"] #wCount { font-size: 48px; line-height: 52px; }
+</style>
+</head>
+<body>
+<div id="stage" role="button" aria-label="গুনতে ট্যাপ করুন" tabindex="0">
+  <div id="bokeh"></div>
+  <div id="string"></div>
+  <div id="beads"></div>
+
+  <header>
+    <button class="icon-btn" id="libBtn" aria-label="তসবিহর তালিকা">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+    </button>
+    <div id="refLine"></div>
+    <span id="adminBadge">সুপার এডমিন</span>
+    <button class="icon-btn" id="setBtn" aria-label="সেটিংস">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6ZM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.9 2.9l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.6 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.9-2.9l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.6-1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.9-2.9l.1.1a1.7 1.7 0 0 0 1.9.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.9 2.9l-.1.1a1.7 1.7 0 0 0-.3 1.9v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>
+    </button>
+  </header>
+
+  <div id="serverNote">GitHub তালিকা লোড হয়নি — অফলাইন তালিকা চলছে</div>
+  <main>
+    <p id="arabic"></p>
+    <p id="tName"></p>
+    <p id="tMeaning"></p>
+    <p id="tMotivation"></p>
+    <div id="countWrap">
+      <div id="count"></div>
+      <div id="segments"></div>
+      <div id="stageLabel"></div>
+      <div id="roundsLine"></div>
+    </div>
+    <div id="complete">
+      <p id="completeText"></p>
+      <div class="btn-row">
+        <button class="btn btn-gold" id="nextBtn">পরের তসবিহ</button>
+        <button class="btn btn-ghost" id="againBtn">আবার গুনুন</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="bridgeZone">
+    <div id="flameGlow"></div>
+    <div id="flames"></div>
+    <div id="bridgeLine"></div>
+    <svg id="walker" viewBox="0 0 30 44" aria-hidden="true">
+      <g class="body-g" stroke="#fff3da" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <circle cx="15" cy="6" r="4" fill="#fff3da" stroke="none"/>
+        <path d="M15 11 L15 26"/>
+        <path d="M15 15 L8 21"/>
+        <path d="M15 15 L22 20"/>
+      </g>
+      <g stroke="#fff3da" stroke-width="2.6" stroke-linecap="round" fill="none">
+        <path class="leg leg-a" d="M15 26 L10 40"/>
+        <path class="leg leg-b" d="M15 26 L20 40"/>
+      </g>
+    </svg>
+  </div>
+
+  <div id="todayLine"></div>
+  <div id="controls">
+    <button class="ctl" id="undoBtn"><span class="circle">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+      </span>এক কমান</button>
+    <button class="ctl" id="suggestBtn"><span class="circle">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      </span>সাজেশন দিন</button>
+    <button class="ctl" id="resetBtn"><span class="circle">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+      </span>রিসেট</button>
+  </div>
+</div>
+
+<section id="widget" aria-label="তসবিহ">
+  <p id="wArabic"></p><p id="wName"></p><p id="wCount"></p><p id="wToday"></p>
+</section>
+<div id="scrim"></div>
+
+<!-- Library -->
+<section class="sheet" id="sheet-library" aria-label="তসবিহর তালিকা">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>তসবিহর তালিকা</h2>
+  <p class="sub" id="libSub"></p>
+  <div id="libList"></div>
+  <button class="btn btn-ghost wide-btn" id="libRefreshBtn">GitHub থেকে তালিকা আবার আনুন</button>
+  <button class="btn btn-gold wide-btn" id="libSuggestBtn">তসবিহর সাজেশন দিন</button>
+  <button class="btn btn-ghost wide-btn" id="libAddBtn" style="display:none">+ নতুন তসবিহ যোগ করুন (সুপার এডমিন)</button>
+</section>
+
+<!-- Settings -->
+<section class="sheet" id="sheet-settings" aria-label="সেটিংস">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>সেটিংস</h2>
+  <p class="sub">শব্দ, ভাইব্রেশন ও সংখ্যার ধরন</p>
+  <div class="set-row">
+    <div><div class="lbl">ভাইব্রেশন</div><div class="hint">প্রতিটি ট্যাপে হালকা কাঁপুনি</div></div>
+    <label class="switch"><input type="checkbox" id="optVib"><span class="track"></span></label>
+  </div>
+  <div class="set-row">
+    <div><div class="lbl">শব্দ</div><div class="hint">প্রতিটি ট্যাপে মৃদু শব্দ</div></div>
+    <label class="switch"><input type="checkbox" id="optSound"><span class="track"></span></label>
+  </div>
+  <div class="set-row">
+    <div><div class="lbl">সংখ্যা</div><div class="hint">বাংলা বা ইংরেজি অঙ্ক</div></div>
+    <div class="seg-ctl" id="optNumerals">
+      <button data-v="bn">বাংলা ১২৩</button><button data-v="en">English 123</button>
+    </div>
+  </div>
+
+  <h2 style="margin-top:22px">সুপার এডমিন</h2>
+  <p class="sub" id="adminSub"></p>
+  <div id="adminArea"></div>
+
+  <h2 style="margin-top:22px">প্রতিদিনের হিসাব</h2>
+  <div id="historyList"></div>
+
+  <div class="note">তসবিহর তালিকা GitHub রিপোজিটরির <b>data/tasbih.json</b> ফাইল থেকে আসে — ওয়েব ও অ্যাপ দুই ভার্সনেই একই তালিকা। সাজেশন GitHub Issue হিসেবে যায়, সুপার এডমিন (রিপোজিটরির মালিক) অনুমোদন দিলে তালিকায় যোগ হয়। আপনার নিজের গণনা ও হিসাব এই ডিভাইসেই সেভ থাকে।<br>
+  ফোনে অ্যাপের মতো রাখতে ব্রাউজারের মেনু থেকে <b>“হোম স্ক্রিনে যোগ করুন”</b> (Add to Home Screen) বেছে নিন।</div>
+</section>
+
+<!-- PIN -->
+<section class="sheet" id="sheet-pin" aria-label="সুপার এডমিন পিন">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2 id="pinTitle">সুপার এডমিন</h2>
+  <p class="sub" id="pinSub"></p>
+  <div id="pinFields"></div>
+  <p class="err" id="pinErr"></p>
+  <div class="form-actions">
+    <button class="btn btn-ghost" data-close>বাতিল</button>
+    <button class="btn btn-gold" id="pinSubmit">ঠিক আছে</button>
+  </div>
+</section>
+
+<!-- Tasbih form (admin) -->
+<section class="sheet" id="sheet-form" aria-label="তসবিহ যোগ বা এডিট">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2 id="formTitle">নতুন তসবিহ</h2>
+  <p class="sub">শুধু সুপার এডমিন যোগ, এডিট ও ডিলিট করতে পারেন। সেভের পর আপডেট করা data/tasbih.json তৈরি হবে — GitHub রিপোজিটরিতে কমিট করলেই সবার জন্য চালু হবে।</p>
+  <label class="f">আরবি লেখা <span class="req">*</span></label>
+  <input class="inp arabic-inp" id="fArabic" placeholder="سُبْحَانَ اللهِ">
+  <label class="f">বাংলা উচ্চারণ / নাম <span class="req">*</span></label>
+  <input class="inp" id="fName" placeholder="সুবহানাল্লাহ">
+  <label class="f">অর্থ</label>
+  <input class="inp" id="fMeaning" placeholder="আল্লাহ পবিত্র ও মহিমান্বিত">
+  <label class="f">রেফারেন্স</label>
+  <input class="inp" id="fReference" placeholder="যেমন: সহীহ বুখারী ৬৪০৩ বা সূরা বাকারা ২:১৫২">
+  <label class="f">টার্গেট সংখ্যা</label>
+  <input class="inp" id="fTarget" type="number" inputmode="numeric" min="1" max="100000" value="33">
+  <div id="formReport"></div>
+  <p class="err" id="formErr"></p>
+  <button class="btn btn-ghost wide-btn" id="formVerifyBtn">রেফারেন্স যাচাই করুন</button>
+  <div class="form-actions">
+    <button class="btn btn-ghost" data-close>বাতিল</button>
+    <button class="btn btn-gold" id="formSave">সেভ করুন</button>
+  </div>
+</section>
+
+<!-- Suggest -->
+<section class="sheet" id="sheet-suggest" aria-label="তসবিহর সাজেশন">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>তসবিহর সাজেশন দিন</h2>
+  <p class="sub">সঠিক রেফারেন্সসহ পাঠান — সাজেশন GitHub Issue হিসেবে যাবে (GitHub অ্যাকাউন্ট লাগবে)। সুপার এডমিন যাচাই করে অনুমোদন দিলে তালিকায় যোগ হবে। রেফারেন্স ছাড়া সাজেশন পাঠানো যাবে না।</p>
+  <label class="f">আরবি লেখা <span class="req">*</span></label>
+  <input class="inp arabic-inp" id="sArabic" placeholder="لَا إِلَٰهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ">
+  <label class="f">বাংলা উচ্চারণ / নাম <span class="req">*</span></label>
+  <input class="inp" id="sName" placeholder="লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু">
+  <label class="f">অর্থ <span class="req">*</span></label>
+  <input class="inp" id="sMeaning" placeholder="আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই">
+  <label class="f">সঠিক রেফারেন্স <span class="req">*</span></label>
+  <input class="inp" id="sReference" placeholder="যেমন: সহীহ বুখারী ৬৪০৩ বা সূরা বাকারা ২:২৫৫">
+  <label class="f">টার্গেট সংখ্যা</label>
+  <input class="inp" id="sTarget" type="number" inputmode="numeric" min="1" max="100000" value="100">
+  <label class="f">আপনার নাম (ঐচ্ছিক)</label>
+  <input class="inp" id="sBy" placeholder="নাম">
+  <label class="f">নোট (ঐচ্ছিক)</label>
+  <textarea class="inp" id="sNote" placeholder="আর কিছু জানাতে চাইলে লিখুন"></textarea>
+  <div id="suggestReport"></div>
+  <p class="err" id="suggestErr"></p>
+  <div class="form-actions">
+    <button class="btn btn-ghost" data-close>বাতিল</button>
+    <button class="btn btn-gold" id="suggestSubmit">সাজেশন পাঠান</button>
+  </div>
+</section>
+
+<!-- Suggestions review (admin) -->
+<section class="sheet" id="sheet-suggestions" aria-label="সাজেশন যাচাই">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>সাজেশন যাচাই করুন</h2>
+  <p class="sub">GitHub-এ আসা সাজেশন Issue গুলো। অনুমোদন দিলে আপডেট করা data/tasbih.json তৈরি হবে — রিপোজিটরিতে কমিট করে Issue বন্ধ করে দিন।</p>
+  <div id="sugList"></div>
+</section>
+
+<!-- Export tasbih.json (admin) -->
+<section class="sheet" id="sheet-export" aria-label="tasbih.json এক্সপোর্ট">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>GitHub-এ প্রকাশ করুন</h2>
+  <p class="sub">নিচের লেখাটাই আপডেট করা <b>data/tasbih.json</b>। GitHub রিপোজিটরিতে ফাইলটা এডিট করে পুরো লেখা বসিয়ে কমিট করলেই ওয়েব ও অ্যাপ — দুই জায়গাতেই নতুন তালিকা চালু হবে। কমিট না করা পর্যন্ত বদল শুধু এই ডিভাইসেই দেখা যাবে।</p>
+  <textarea class="inp" id="exportJson" readonly style="min-height:180px;font-family:monospace;font-size:.8rem;direction:ltr;text-align:left"></textarea>
+  <div class="form-actions">
+    <button class="btn btn-ghost" id="exportCopy">কপি করুন</button>
+    <button class="btn btn-ghost" id="exportDownload">ডাউনলোড</button>
+  </div>
+  <button class="btn btn-gold wide-btn" id="exportGithub">GitHub-এ ফাইলটা এডিট করুন</button>
+</section>
+
+<!-- Confirm -->
+<section class="sheet" id="sheet-confirm" aria-label="নিশ্চিত করুন">
+  <div class="grab"></div>
+  <h2 id="confirmTitle">নিশ্চিত করুন</h2>
+  <p class="sub" id="confirmText" style="font-size:1rem;color:#e8d5b5"></p>
+  <div class="form-actions">
+    <button class="btn btn-ghost" data-close>বাতিল</button>
+    <button class="btn btn-gold" id="confirmYes">হ্যাঁ, করুন</button>
+  </div>
+</section>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ---------------- constants ---------------- */
+var MATERIALS = [
+  { name: "গাঢ় কাঠ", light: "#c08a5a", base: "#6b3f22", dark: "#331c0c", seg: "#8a5a33" },
+  { name: "কুকা কাঠ", light: "#eab27a", base: "#a8642c", dark: "#54300f", seg: "#c07f3e" },
+  { name: "আম্বর পাথর", light: "#ffd97e", base: "#e08a1e", dark: "#7c4304", seg: "#e89b2e" },
+  { name: "জেড পাথর", light: "#a9ecc6", base: "#2e9e63", dark: "#0f4427", seg: "#35b06f" },
+  { name: "মুক্তা", light: "#ffffff", base: "#e9e2d2", dark: "#a99c7e", seg: "#f2ecdd" },
+  { name: "নীলকান্ত", light: "#b3d0ff", base: "#3565c9", dark: "#12245a", seg: "#4a7de0" },
+  { name: "গোলাপ কোয়ার্টজ", light: "#ffd9e6", base: "#e58bb0", dark: "#7e3355", seg: "#e58bb0" },
+  { name: "স্বর্ণাভ দানা", light: "#ffedae", base: "#e8b64c", dark: "#7c540c", seg: "#e8b64c" }
+];
+var BG = [
+  "radial-gradient(120% 90% at 80% 0%, #3a2410 0%, #211407 45%, #140b04 100%)",
+  "radial-gradient(120% 90% at 80% 0%, #3d2712 0%, #221507 45%, #140b04 100%)",
+  "radial-gradient(120% 90% at 80% 0%, #402a10 0%, #241708 45%, #150d04 100%)",
+  "radial-gradient(120% 90% at 80% 0%, #173d27 0%, #0e2417 50%, #07130c 100%)",
+  "radial-gradient(120% 90% at 80% 0%, #1a4230 0%, #0f281b 50%, #08150e 100%)",
+  "radial-gradient(120% 90% at 80% 0%, #2b2f3a 0%, #1a1d24 50%, #0e1014 100%)",
+  "radial-gradient(120% 90% at 80% 0%, #33262e 0%, #20161c 50%, #120b0f 100%)",
+  "radial-gradient(120% 90% at 80% 0%, #453210 0%, #2a1e07 50%, #170f03 100%)"
+];
+var PRESETS = [
+  { id: "salawat", arabic: "صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ", name: "সাল্লাল্লাহু আলাইহি ওয়া সাল্লাম", meaning: "আল্লাহ তাঁর ওপর শান্তি ও রহমত বর্ষণ করুন", reference: "সহীহ মুসলিম ৪০৮", motivation: "প্রতিটি দরুদ পুলসিরাত পারের একটি ধাপ", target: 33, preset: true },
+  { id: "subhanallah", arabic: "سُبْحَانَ اللهِ", name: "সুবহানাল্লাহ", meaning: "আল্লাহ পবিত্র ও মহিমান্বিত", reference: "সহীহ মুসলিম ৫৯৫", motivation: "প্রতিটি তসবিহ জান্নাতে একটি গাছ", target: 33, preset: true },
+  { id: "alhamdulillah", arabic: "الْحَمْدُ لِلَّهِ", name: "আলহামদুলিল্লাহ", meaning: "সমস্ত প্রশংসা আল্লাহর জন্য", reference: "সহীহ মুসলিম ৫৯৫", motivation: "প্রতিটি প্রশংসা মিজানের পাল্লা ভারী করে", target: 33, preset: true },
+  { id: "allahu-akbar", arabic: "اللهُ أَكْبَرُ", name: "আল্লাহু আকবার", meaning: "আল্লাহ সর্বশ্রেষ্ঠ", reference: "সহীহ মুসলিম ৫৯৫", motivation: "প্রতিটি তাকবিরে হৃদয় বড় হয়", target: 33, preset: true },
+  { id: "la-ilaha-illallah", arabic: "لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ", name: "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু, লাহুল মুলকু ওয়া লাহুল হামদু ওয়া হুয়া আলা কুল্লি শাইয়িন কাদীর", meaning: "আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই; রাজত্ব তাঁরই, প্রশংসা তাঁরই, তিনি সবকিছুর ওপর ক্ষমতাবান", reference: "সহীহ বুখারী ৬৪০৩", motivation: "সর্বশ্রেষ্ঠ জিকিরের প্রতিটি ধাপ নূরের", target: 100, preset: true },
+  { id: "astaghfirullah", arabic: "أَسْتَغْفِرُ اللهَ", name: "আস্তাগফিরুল্লাহ", meaning: "আমি আল্লাহর কাছে ক্ষমা চাই", reference: "সহীহ মুসলিম ২৭০২", motivation: "প্রতিটি ইস্তিগফারে একটি গুনাহ ঝরে", target: 100, preset: true }
+];
+var BN_DIGITS = "০১২৩৪৫৬৭৮৯";
+var BN_MONTHS = ["জানুয়ারি","ফেব্রুয়ারি","মার্চ","এপ্রিল","মে","জুন","জুলাই","আগস্ট","সেপ্টেম্বর","অক্টোবর","নভেম্বর","ডিসেম্বর"];
+var LS_KEY = "tasbih-web-v1";
+
+/* ---------------- state ---------------- */
+function uid() { return "t" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function localDay() {
+  var d = new Date(), p = function (v) { return String(v).padStart(2, "0"); };
+  return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+}
+function defaultState() {
+  return { progress: {}, history: {},
+    settings: { vibration: true, sound: false, numerals: "bn" },
+    selectedId: PRESETS[0].id };
+}
+var state;
+try {
+  var raw = localStorage.getItem(LS_KEY);
+  var parsed = raw ? JSON.parse(raw) : null;
+  state = defaultState();
+  if (parsed) {
+    state.progress = parsed.progress || {};
+    state.history = parsed.history || {};
+    state.settings = Object.assign(state.settings, parsed.settings || {});
+    if (parsed.selectedId) state.selectedId = parsed.selectedId;
+  }
+} catch (e) { state = defaultState(); }
+/* Shared list lives in the GitHub repo (data/tasbih.json); presets are the offline copy. */
+var tasbihs = PRESETS.slice();
+var githubOnline = false;   /* tasbih list loaded from GitHub */
+var githubChecked = false;
+var admin = false;          /* device PIN lock; real authority = repo ownership */
+var PIN_KEY = "tasbih-web-pin-hash";
+function pinHash() { try { return localStorage.getItem(PIN_KEY) || ""; } catch (e) { return ""; } }
+/* migrate progress saved under the old preset ids */
+(function () {
+  var map = { "preset-1": "salawat", "preset-2": "subhanallah", "preset-3": "alhamdulillah",
+    "preset-4": "allahu-akbar", "preset-5": "la-ilaha-illallah", "preset-6": "astaghfirullah" };
+  Object.keys(map).forEach(function (oldId) {
+    if (state.progress[oldId] && !state.progress[map[oldId]])
+      state.progress[map[oldId]] = state.progress[oldId];
+    delete state.progress[oldId];
+    Object.keys(state.history).forEach(function (d) {
+      var per = state.history[d].per || {};
+      if (per[oldId]) { per[map[oldId]] = (per[map[oldId]] || 0) + per[oldId]; delete per[oldId]; }
+    });
+  });
+  if (map[state.selectedId]) state.selectedId = map[state.selectedId];
+})();
+var adminTimer = null;
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {} }
+save();
+
+/* ---------------- shared server: GitHub ----------------
+   The tasbih list lives in the GitHub repo at data/tasbih.json and the
+   web version runs from GitHub Pages, so the repo is detected from the
+   address (owner.github.io/repo/). GITHUB_OWNER/GITHUB_REPO can pin it
+   when the page is hosted elsewhere. Suggestions go in as GitHub Issues;
+   only the repo owner (Super Admin) can change the list, by committing
+   an updated data/tasbih.json. */
+var GITHUB_OWNER = "imsopneelakash";
+var GITHUB_REPO = "tasbihcount";
+var GITHUB_BRANCH = "main";
+(function detectRepo() {
+  if (GITHUB_OWNER && GITHUB_REPO) return;
+  var host = location.hostname || "";
+  var m = host.match(/^([a-z0-9-]+)\.github\.io$/i);
+  if (!m) return;
+  var seg = location.pathname.split("/").filter(Boolean);
+  GITHUB_OWNER = m[1];
+  GITHUB_REPO = seg.length ? seg[0] : (m[1] + ".github.io");
+})();
+function repoKnown() { return !!(GITHUB_OWNER && GITHUB_REPO); }
+function repoUrl() { return "https://github.com/" + GITHUB_OWNER + "/" + GITHUB_REPO; }
+function githubErrorBn() {
+  return "GitHub-এ যোগাযোগ করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+}
+function motivationFor(name) {
+  var p = PRESETS.find(function (x) { return x.name === name; });
+  return p ? p.motivation : "";
+}
+function applyList(items) {
+  tasbihs = items.slice().sort(function (a, b) {
+    return (a.sort_order || 0) - (b.sort_order || 0);
+  }).map(function (r) {
+    return { id: r.id, arabic: r.arabic, name: r.transliteration, meaning: r.meaning,
+      reference: r.reference || "", motivation: motivationFor(r.transliteration),
+      target: Math.max(1, parseInt(r.target, 10) || 33), preset: !!r.is_preset };
+  });
+  if (!tasbihs.some(function (t) { return t.id === state.selectedId; })) {
+    state.selectedId = tasbihs[0].id; save();
+  }
+}
+function loadGithubList() {
+  var urls = ["https://raw.githubusercontent.com/" + GITHUB_OWNER + "/" +
+    GITHUB_REPO + "/" + GITHUB_BRANCH + "/data/tasbih.json?v=" + Date.now()];
+  function tryUrl(i) {
+    if (i >= urls.length) return Promise.reject(new Error("no list"));
+    return fetch(urls[i], { cache: "no-store" }).then(function (res) {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    }).then(function (json) {
+      var items = Array.isArray(json) ? json : json.items;
+      if (!Array.isArray(items) || !items.length) throw new Error("empty");
+      return items;
+    }).catch(function () { return tryUrl(i + 1); });
+  }
+  return tryUrl(0).then(function (items) {
+    applyList(items);
+    githubOnline = true; githubChecked = true;
+  }).catch(function () {
+    githubOnline = false; githubChecked = true;
+  }).then(function () { render(); });
+}
+/* Build the updated data/tasbih.json for the admin to commit. */
+function exportJsonText() {
+  return JSON.stringify({ version: 1, updated_at: localDay(), items: itemsFromTasbihs() }, null, 2);
+}
+function openExport() {
+  $("exportJson").value = exportJsonText();
+  $("exportGithub").style.display = repoKnown() ? "" : "none";
+  openSheet("sheet-export");
+}
+var TOKEN_KEY = "tasbih-web-github-token";
+function githubToken() { try { return localStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; } }
+function ghApi(path, opts) {
+  opts = opts || {};
+  var headers = { "Accept": "application/vnd.github+json" };
+  var tok = githubToken();
+  if (tok) headers["Authorization"] = "Bearer " + tok;
+  if (opts.body) headers["Content-Type"] = "application/json";
+  return fetch("https://api.github.com/repos/" + GITHUB_OWNER + "/" + GITHUB_REPO + path, {
+    method: opts.method || "GET", headers: headers,
+    body: opts.body ? JSON.stringify(opts.body) : undefined
+  }).then(function (res) {
+    return res.text().then(function (txt) {
+      var json = null;
+      try { json = txt ? JSON.parse(txt) : null; } catch (e) {}
+      if (!res.ok) throw new Error((json && json.message) || ("HTTP " + res.status));
+      return json;
+    });
+  });
+}
+function b64EncodeUtf8(str) {
+  var bytes = new TextEncoder().encode(str), bin = "";
+  bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+  return btoa(bin);
+}
+function b64DecodeUtf8(b64) {
+  var bin = atob(String(b64).replace(/\s/g, ""));
+  var bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function itemsFromTasbihs() {
+  return tasbihs.map(function (t, i) {
+    return { id: t.id, arabic: t.arabic, transliteration: t.name, meaning: t.meaning,
+      reference: t.reference || "", target: t.target, is_preset: !!t.preset,
+      sort_order: (i + 1) * 10 };
+  });
+}
+/* Commit items as data/tasbih.json (needs the owner's token). */
+function commitItems(items, message) {
+  return ghApi("/contents/data/tasbih.json?ref=" + GITHUB_BRANCH).then(function (file) {
+    var text = JSON.stringify({ version: 1, updated_at: localDay(), items: items }, null, 2) + "\n";
+    return ghApi("/contents/data/tasbih.json", { method: "PUT", body: {
+      message: message, content: b64EncodeUtf8(text), sha: file.sha, branch: GITHUB_BRANCH
+    }});
+  });
+}
+/* Publish the current in-memory list: commit with token, else manual export. */
+function publishList(message) {
+  if (!githubToken()) {
+    toast("সরাসরি বদলের জন্য GitHub টোকেন লাগবে — আপাতত JSON তৈরি করে দিলাম");
+    openExport();
+    return Promise.resolve(false);
+  }
+  toast("GitHub-এ কমিট করা হচ্ছে…");
+  return commitItems(itemsFromTasbihs(), message).then(function () {
+    githubOnline = true; githubChecked = true; render();
+    toast("GitHub-এ প্রকাশ হয়েছে — সবার জন্য চালু");
+    return true;
+  }).catch(function (e) {
+    toast("GitHub-এ কমিট করা যায়নি (" + e.message + ") — JSON তৈরি করে দিলাম");
+    openExport();
+    return false;
+  });
+}
+function closeIssueWithComment(number, comment) {
+  return ghApi("/issues/" + number + "/comments", { method: "POST", body: { body: comment } })
+    .then(function () {
+      return ghApi("/issues/" + number, { method: "PATCH", body: { state: "closed" } });
+    });
+}
+function slugId(name) {
+  var base = String(name || "tasbih").toLowerCase().replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "") || "tasbih";
+  var id = base, n = 2;
+  while (tasbihs.some(function (t) { return t.id === id; })) id = base + "-" + (n++);
+  return id;
+}
+
+function num(n) {
+  var s = String(n);
+  return state.settings.numerals === "bn"
+    ? s.replace(/\d/g, function (d) { return BN_DIGITS[Number(d)]; }) : s;
+}
+function bnDate(day) {
+  var p = day.split("-").map(Number);
+  return num(p[2]) + " " + BN_MONTHS[p[1] - 1] + " " + num(p[0]);
+}
+function active() {
+  return tasbihs.find(function (t) { return t.id === state.selectedId; }) || tasbihs[0];
+}
+function prog(id) {
+  if (!state.progress[id]) state.progress[id] = { count: 0, rounds: 0 };
+  return state.progress[id];
+}
+function todayRec() {
+  var d = localDay();
+  if (!state.history[d]) state.history[d] = { total: 0, rounds: 0, per: {} };
+  return state.history[d];
+}
+function $(id) { return document.getElementById(id); }
+function esc(s) {
+  return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+var toastTimer = null;
+function toast(msg) {
+  var t = $("toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+}
+
+/* ---------------- scene ---------------- */
+(function buildScene() {
+  var bokeh = [[6,12,90,0],[82,20,64,1.4],[70,58,110,2.6],[14,66,56,.8],[44,8,44,3.4],[90,74,48,2],[30,84,70,4.2]];
+  $("bokeh").innerHTML = bokeh.map(function (b) {
+    return '<div class="bokeh" style="left:' + b[0] + '%;top:' + b[1] + '%;width:' + b[2] +
+      'px;height:' + b[2] + 'px;animation-delay:' + b[3] + 's"></div>';
+  }).join("");
+  var flame = '<svg class="flame" viewBox="0 0 34 52" style="animation-delay:DELAYs">' +
+    '<defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0">' +
+    '<stop offset="0" stop-color="#c93a12"/><stop offset=".55" stop-color="#f07d1e"/>' +
+    '<stop offset="1" stop-color="#ffc93c"/></linearGradient></defs>' +
+    '<path d="M17 0 C22 12 30 18 30 32 C30 44 24 52 17 52 C10 52 4 44 4 32 C4 20 12 13 17 0 Z" fill="url(#fg)"/>' +
+    '<path d="M17 22 C20 29 24 32 24 39 C24 46 21 50 17 50 C13 50 10 46 10 39 C10 32 14 28 17 22 Z" fill="#ffe08a" opacity=".85"/></svg>';
+  var fh = "";
+  for (var i = 0; i < 14; i++) fh += flame.replace("DELAY", (i * 0.13).toFixed(2));
+  $("flames").innerHTML = fh;
+  $("segments").innerHTML = MATERIALS.map(function () { return '<div class="seg"></div>'; }).join("");
+  var beads = "";
+  for (var j = 0; j < 12; j++) beads += '<div class="bead" data-i="' + j + '"></div>';
+  $("beads").innerHTML = beads;
+})();
+
+var beadEls = Array.prototype.slice.call(document.querySelectorAll(".bead"));
+function renderBeads(count, material) {
+  var W = $("stage").clientWidth, H = $("stage").clientHeight;
+  /* diagonal from lower-centre-right up past the top-right corner */
+  var x0 = W * 0.88, y0 = H * 0.56, x1 = W * 1.20, y1 = -H * 0.08;
+  var str = $("string");
+  var len = Math.hypot(x1 - x0, y1 - y0), ang = Math.atan2(y1 - y0, x1 - x0) * 180 / Math.PI;
+  str.style.left = x0 + "px"; str.style.top = y0 + "px";
+  str.style.width = len + "px"; str.style.transform = "rotate(" + ang + "deg)";
+  beadEls.forEach(function (el, i) {
+    var slot = ((i - (count % 12)) % 12 + 12) % 12;   /* 0 = nearest/current */
+    var t = slot / 11;
+    var prev = parseFloat(el.dataset.t || "0");
+    el.style.transition = Math.abs(t - prev) > 0.5 ? "none" : "";
+    el.dataset.t = t;
+    var size = 46 - t * 20;
+    el.style.width = size + "px"; el.style.height = size + "px";
+    el.style.left = (x0 + (x1 - x0) * t) + "px";
+    el.style.top = (y0 + (y1 - y0) * t) + "px";
+    el.style.background = "radial-gradient(circle at 32% 26%, " + material.light +
+      " 0%, " + material.base + " 46%, " + material.dark + " 100%)";
+    el.classList.toggle("current", slot === 0);
+    el.style.zIndex = String(12 - slot);
+  });
+}
+
+function render() {
+  var t = active(), p = prog(t.id);
+  var ratio = Math.min(1, p.count / Math.max(1, t.target));
+  var stage = Math.min(7, Math.floor(ratio * 8));
+  var material = MATERIALS[stage];
+  $("stage").style.background = BG[stage];
+  $("refLine").textContent = t.reference || "";
+  $("adminBadge").style.display = admin ? "inline-block" : "none";
+  $("serverNote").style.display = (githubChecked && !githubOnline) ? "block" : "none";
+  $("arabic").textContent = t.arabic;
+  $("tName").textContent = t.name;
+  $("tMeaning").textContent = t.meaning || "";
+  $("tMotivation").textContent = t.motivation || "";
+  $("count").innerHTML = num(p.count) + ' <span class="slash">/</span> <span class="target">' + num(t.target) + "</span>";
+  Array.prototype.forEach.call($("segments").children, function (seg, i) {
+    seg.style.background = i <= stage && p.count > 0 ? MATERIALS[i].seg : "#ffffff1f";
+    seg.style.opacity = i === stage ? "1" : (i < stage ? ".75" : "1");
+  });
+  $("stageLabel").textContent = "তাসবীহ " + num(stage + 1) + " / " + num(8) + " — " + material.name;
+  $("roundsLine").textContent = p.rounds > 0 ? "সম্পূর্ণ রাউন্ড: " + num(p.rounds) : "";
+  var done = p.count >= t.target;
+  $("complete").classList.toggle("show", done);
+  if (done) {
+    var idx = tasbihs.findIndex(function (x) { return x.id === t.id; });
+    var next = tasbihs[(idx + 1) % tasbihs.length];
+    $("completeText").textContent = "আলহামদুলিল্লাহ! " + t.name + " " + num(t.target) + " বার পূর্ণ হয়েছে।";
+    $("nextBtn").textContent = "পরের তসবিহ: " + next.name;
+    $("nextBtn").style.display = tasbihs.length > 1 ? "" : "none";
+  }
+  $("walker").style.left = (6 + ratio * 88) + "%";
+  var tr = todayRec();
+  $("todayLine").textContent = "আজকের মোট জিকির: " + num(tr.total) +
+    (tr.rounds ? "  •  রাউন্ড: " + num(tr.rounds) : "");
+  renderBeads(p.count, material);
+  $("wArabic").textContent = t.arabic;
+  $("wName").textContent = t.name;
+  $("wCount").textContent = num(p.count) + " / " + num(t.target);
+  $("wToday").textContent = "আজকের মোট: " + num(tr.total);
+  $("stage").setAttribute("aria-label",
+    "গুনুন — " + t.name + ", বর্তমান " + num(p.count) + " / " + num(t.target));
+}
+
+/* ---------------- counting ---------------- */
+var audioCtx = null;
+function clickSound(done) {
+  if (!state.settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = done ? 880 : 620;
+    g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (done ? 0.5 : 0.12));
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + (done ? 0.5 : 0.12));
+  } catch (e) {}
+}
+function vibrate(pattern) {
+  if (state.settings.vibration && navigator.vibrate) navigator.vibrate(pattern);
+}
+function tap() {
+  var t = active(), p = prog(t.id);
+  if (p.count >= t.target) return;
+  p.count++;
+  var tr = todayRec();
+  tr.total++; tr.per[t.id] = (tr.per[t.id] || 0) + 1;
+  var done = p.count >= t.target;
+  if (done) { p.rounds++; tr.rounds++; }
+  save(); render();
+  var c = $("count"); c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
+  var w = $("walker"); w.classList.remove("walking"); void w.offsetWidth; w.classList.add("walking");
+  vibrate(done ? [60, 60, 120] : 18);
+  clickSound(done);
+  if (done) toast("আলহামদুলিল্লাহ! টার্গেট পূর্ণ হয়েছে");
+}
+$("stage").addEventListener("click", function (e) {
+  if (e.target.closest("button, .sheet, #complete")) return;
+  tap();
+});
+$("stage").addEventListener("keydown", function (e) {
+  if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); tap(); }
+});
+$("undoBtn").addEventListener("click", function () {
+  var t = active(), p = prog(t.id);
+  if (p.count <= 0) { toast("আর কমানো যাবে না"); return; }
+  var tr = todayRec();
+  if (p.count >= t.target && p.rounds > 0) { p.rounds--; if (tr.rounds > 0) tr.rounds--; }
+  p.count--;
+  if (tr.total > 0) tr.total--;
+  if (tr.per[t.id] > 0) tr.per[t.id]--;
+  save(); render(); vibrate(12);
+});
+$("againBtn").addEventListener("click", function () {
+  prog(active().id).count = 0; save(); render();
+});
+$("nextBtn").addEventListener("click", function () {
+  var t = active();
+  prog(t.id).count = 0;
+  var idx = tasbihs.findIndex(function (x) { return x.id === t.id; });
+  state.selectedId = tasbihs[(idx + 1) % tasbihs.length].id;
+  save(); render();
+});
+$("resetBtn").addEventListener("click", function () {
+  confirmSheet("রিসেট করবেন?", "“" + active().name + "”-এর বর্তমান গণনা শূন্য হয়ে যাবে। আজকের মোট হিসাব থেকে যাবে।",
+    function () { prog(active().id).count = 0; save(); render(); toast("রিসেট হয়েছে"); });
+});
+
+/* ---------------- sheets ---------------- */
+var openSheetId = null;
+function openSheet(id) {
+  closeSheets(true);
+  openSheetId = id;
+  $("scrim").classList.add("show");
+  $(id).classList.add("show");
+}
+function closeSheets(keepScrim) {
+  document.querySelectorAll(".sheet").forEach(function (s) { s.classList.remove("show"); });
+  if (!keepScrim) $("scrim").classList.remove("show");
+  openSheetId = null;
+}
+$("scrim").addEventListener("click", function () { closeSheets(); });
+document.querySelectorAll("[data-close]").forEach(function (b) {
+  b.addEventListener("click", function () { closeSheets(); });
+});
+var confirmCb = null;
+function confirmSheet(title, text, cb, yesLabel) {
+  $("confirmTitle").textContent = title;
+  $("confirmText").textContent = text;
+  $("confirmYes").textContent = yesLabel || "হ্যাঁ, করুন";
+  confirmCb = cb;
+  openSheet("sheet-confirm");
+}
+$("confirmYes").addEventListener("click", function () {
+  closeSheets();
+  if (confirmCb) confirmCb();
+  confirmCb = null;
+});
+
+/* ---------------- library ---------------- */
+function renderLibrary() {
+  var tr = todayRec();
+  $("libSub").textContent = "আজকের মোট জিকির: " + num(tr.total) + "  •  রাউন্ড: " + num(tr.rounds) +
+    (githubOnline ? "  •  GitHub তালিকা" : "  •  অফলাইন তালিকা");
+  $("libAddBtn").style.display = admin ? "" : "none";
+  $("libList").innerHTML = tasbihs.map(function (t) {
+    var p = prog(t.id), today = tr.per[t.id] || 0;
+    return '<div class="tcard' + (t.id === state.selectedId ? " active" : "") + '">' +
+      '<div class="ar">' + esc(t.arabic) + "</div>" +
+      '<div class="grow"><div class="nm">' + esc(t.name) + "</div>" +
+      '<div class="mt">' + esc(t.meaning || "") + "</div>" +
+      '<div class="mt">টার্গেট ' + num(t.target) + "  •  এখন " + num(p.count) + "/" + num(t.target) +
+      "  •  আজ " + num(today) +
+      (t.reference ? "  •  " + esc(t.reference) : "") + "</div></div>" +
+      '<button class="mini-btn" data-select="' + t.id + '">গুনুন</button>' +
+      (admin ? '<button class="mini-btn" data-edit="' + t.id + '">এডিট</button>' +
+               '<button class="mini-btn danger" data-del="' + t.id + '">ডিলিট</button>' : "") +
+      "</div>";
+  }).join("");
+  $("libList").querySelectorAll("[data-select]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      state.selectedId = b.dataset.select; save(); render(); closeSheets();
+    });
+  });
+  $("libList").querySelectorAll("[data-edit]").forEach(function (b) {
+    b.addEventListener("click", function () { openForm(b.dataset.edit); });
+  });
+  $("libList").querySelectorAll("[data-del]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var t = tasbihs.find(function (x) { return x.id === b.dataset.del; });
+      confirmSheet("ডিলিট করবেন?", "“" + t.name + "” তালিকা থেকে মুছে যাবে। GitHub-এ আপডেট করা tasbih.json কমিট করলে সবার জন্যই মুছে যাবে।", function () {
+        tasbihs = tasbihs.filter(function (x) { return x.id !== t.id; });
+        delete state.progress[t.id];
+        if (state.selectedId === t.id && tasbihs.length) state.selectedId = tasbihs[0].id;
+        save(); render(); renderLibrary();
+        publishList("Remove tasbih: " + t.name);
+      }, "হ্যাঁ, ডিলিট করুন");
+    });
+  });
+}
+$("libBtn").addEventListener("click", function () { renderLibrary(); openSheet("sheet-library"); });
+$("libSuggestBtn").addEventListener("click", function () { openSuggest(); });
+$("suggestBtn").addEventListener("click", function () { openSuggest(); });
+$("libAddBtn").addEventListener("click", function () { openForm(null); });
+$("libRefreshBtn").addEventListener("click", function () {
+  toast("GitHub থেকে তালিকা আনা হচ্ছে…");
+  loadGithubList().then(function () {
+    renderLibrary();
+    toast(githubOnline ? "GitHub তালিকা আপডেট হয়েছে" : "GitHub তালিকা আনা যায়নি — অফলাইন তালিকা চলছে");
+  });
+});
+
+/* ---------------- settings & admin ---------------- */
+function renderSettings() {
+  $("optVib").checked = !!state.settings.vibration;
+  $("optSound").checked = !!state.settings.sound;
+  $("optNumerals").querySelectorAll("button").forEach(function (b) {
+    b.classList.toggle("on", b.dataset.v === state.settings.numerals);
+  });
+  var area = $("adminArea");
+  if (admin) {
+    $("adminSub").textContent = "আপনি সুপার এডমিন মোডে আছেন (এই ডিভাইসের পিন লক)। আসল ক্ষমতা GitHub রিপোজিটরির মালিকানায় — টোকেন থাকলে যোগ/এডিট/ডিলিট ও সাজেশন অনুমোদন সরাসরি GitHub-এ কমিট হবে।";
+    area.innerHTML =
+      '<button class="btn btn-gold wide-btn" id="admReview">সাজেশন যাচাই করুন (GitHub)</button>' +
+      '<button class="btn btn-ghost wide-btn" id="admAdd">+ নতুন তসবিহ যোগ করুন</button>' +
+      '<button class="btn btn-ghost wide-btn" id="admExport">data/tasbih.json দেখুন / এক্সপোর্ট</button>' +
+      '<label class="f">GitHub টোকেন (ঐচ্ছিক)</label>' +
+      '<input class="inp" id="admToken" type="password" autocomplete="off" placeholder="' +
+        (githubToken() ? "টোকেন সেভ করা আছে — বদলাতে নতুনটা দিন" : "github_pat_…") + '">' +
+      '<div class="hint" style="color:#b99c6e;font-size:.83rem;margin-top:4px">টোকেন শুধু এই ব্রাউজারেই সেভ থাকে। কাউকে দেবেন না, কোথাও পাঠাবেন না। টোকেন ছাড়া বদল সরাসরি কমিট হবে না — JSON তৈরি করে নিজে কমিট করতে হবে।</div>' +
+      '<div class="form-actions"><button class="btn btn-ghost" id="admTokenSave">টোকেন সেভ করুন</button>' +
+      '<button class="btn btn-ghost" id="admTokenClear">টোকেন মুছুন</button></div>' +
+      '<button class="btn btn-ghost wide-btn" id="admPin">পিন বদলান</button>' +
+      '<button class="btn btn-danger wide-btn" id="admLock">লক করুন</button>';
+    $("admReview").addEventListener("click", function () { openSuggestions(); });
+    $("admAdd").addEventListener("click", function () { openForm(null); });
+    $("admExport").addEventListener("click", function () { openExport(); });
+    $("admTokenSave").addEventListener("click", function () {
+      var v = $("admToken").value.trim();
+      if (!v) { toast("টোকেন দিন, অথবা মুছতে ‘টোকেন মুছুন’ চাপুন"); return; }
+      try { localStorage.setItem(TOKEN_KEY, v); } catch (e) {}
+      renderSettings(); toast("টোকেন এই ব্রাউজারে সেভ হয়েছে");
+    });
+    $("admTokenClear").addEventListener("click", function () {
+      try { localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+      renderSettings(); toast("টোকেন মুছে ফেলা হয়েছে");
+    });
+    $("admPin").addEventListener("click", function () { openPin("change"); });
+    $("admLock").addEventListener("click", function () {
+      setAdmin(false); render(); renderSettings(); toast("লক হয়েছে — ইউজার মোড");
+    });
+  } else if (!pinHash()) {
+    $("adminSub").textContent = "এই ডিভাইসে এখনো সুপার এডমিন পিন সেট করা নেই। পিনটা শুধু এই ডিভাইসের লক — তালিকা বদলানোর আসল ক্ষমতা GitHub রিপোজিটরির মালিকের কাছেই থাকে। মালিক নিজে পিন সেট করে নিন।";
+    area.innerHTML = '<button class="btn btn-gold wide-btn" id="admSetup">সুপার এডমিন পিন সেট করুন</button>';
+    $("admSetup").addEventListener("click", function () { openPin("setup"); });
+  } else {
+    $("adminSub").textContent = "নতুন তসবিহ যোগ, এডিট ও ডিলিট শুধু সুপার এডমিন করতে পারেন। সাধারণ ইউজার তালিকা থেকে বেছে গুনতে ও সাজেশন দিতে পারবেন।";
+    area.innerHTML = '<button class="btn btn-gold wide-btn" id="admUnlock">সুপার এডমিন পিন দিয়ে ঢুকুন</button>';
+    $("admUnlock").addEventListener("click", function () { openPin("unlock"); });
+  }
+  var days = Object.keys(state.history).sort().reverse().slice(0, 7);
+  $("historyList").innerHTML = days.length ? days.map(function (d) {
+    var h = state.history[d];
+    return '<div class="hist-row"><span>' + bnDate(d) + (d === localDay() ? " (আজ)" : "") +
+      "</span><span>মোট " + num(h.total) + "  •  রাউন্ড " + num(h.rounds) + "</span></div>";
+  }).join("") : '<p class="sub">এখনো কোনো হিসাব নেই।</p>';
+}
+$("setBtn").addEventListener("click", function () { renderSettings(); openSheet("sheet-settings"); });
+$("optVib").addEventListener("change", function (e) {
+  state.settings.vibration = e.target.checked; save(); if (e.target.checked) vibrate(20);
+});
+$("optSound").addEventListener("change", function (e) {
+  state.settings.sound = e.target.checked; save(); if (e.target.checked) clickSound(false);
+});
+$("optNumerals").querySelectorAll("button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    state.settings.numerals = b.dataset.v; save(); render(); renderSettings();
+  });
+});
+function setAdmin(v) {
+  admin = v;
+  clearTimeout(adminTimer);
+  if (v) adminTimer = setTimeout(function () {
+    setAdmin(false); render(); toast("নিষ্ক্রিয়তার কারণে সুপার এডমিন লক হয়েছে");
+  }, 25 * 60 * 1000);
+}
+
+/* ---------------- PIN ---------------- */
+var pinMode = "unlock";
+function pinField(id, label) {
+  return '<label class="f">' + label + '</label>' +
+    '<input class="inp" id="' + id + '" type="password" inputmode="numeric" autocomplete="off" ' +
+    'maxlength="6" placeholder="৪–৬ সংখ্যা" style="text-align:center;font-size:1.4rem;letter-spacing:.4em">';
+}
+function openPin(mode) {
+  pinMode = mode;
+  $("pinErr").textContent = "";
+  if (mode === "setup") {
+    $("pinTitle").textContent = "সুপার এডমিন পিন সেট করুন";
+    $("pinSub").textContent = "৪–৬ সংখ্যার পিন দিন, তারপর আবার দিয়ে নিশ্চিত করুন। এই পিন কাউকে বলবেন না।";
+    $("pinFields").innerHTML = pinField("pin1", "নতুন পিন") + pinField("pin2", "আবার পিন দিন");
+    $("pinSubmit").textContent = "পিন সেট করুন";
+  } else if (mode === "change") {
+    $("pinTitle").textContent = "পিন বদলান";
+    $("pinSub").textContent = "বর্তমান পিন দিয়ে নতুন পিন সেট করুন।";
+    $("pinFields").innerHTML = pinField("pin0", "বর্তমান পিন") +
+      pinField("pin1", "নতুন পিন") + pinField("pin2", "আবার নতুন পিন দিন");
+    $("pinSubmit").textContent = "পিন বদলান";
+  } else {
+    $("pinTitle").textContent = "সুপার এডমিন";
+    $("pinSub").textContent = "পিন দিয়ে ঢুকুন।";
+    $("pinFields").innerHTML = pinField("pin1", "পিন");
+    $("pinSubmit").textContent = "ঢুকুন";
+  }
+  openSheet("sheet-pin");
+  setTimeout(function () { var f = $("pin1") || $("pin0"); if (f) f.focus(); }, 350);
+}
+function validPin(p) { return /^\d{4,6}$/.test(p); }
+function hashPin(pin) {
+  var text = "tasbih-web:" + pin;
+  if (window.crypto && crypto.subtle && crypto.subtle.digest) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      return Array.prototype.map.call(new Uint8Array(buf), function (b) {
+        return b.toString(16).padStart(2, "0");
+      }).join("");
+    });
+  }
+  var h = 5381;
+  for (var i = 0; i < text.length; i++) h = ((h << 5) + h + text.charCodeAt(i)) >>> 0;
+  return Promise.resolve("fallback-" + h.toString(16));
+}
+var pinFails = 0, pinLockedUntil = 0;
+$("pinSubmit").addEventListener("click", function () {
+  var err = $("pinErr");
+  var p1 = ($("pin1") || {}).value || "";
+  var btn = $("pinSubmit");
+  if (Date.now() < pinLockedUntil) {
+    err.textContent = "অনেকবার ভুল পিন দেওয়া হয়েছে — কিছুক্ষণ পরে আবার চেষ্টা করুন।";
+    return;
+  }
+  if (!validPin(p1)) { err.textContent = "পিন ৪–৬ সংখ্যার হতে হবে।"; return; }
+  btn.disabled = true;
+  function done() { btn.disabled = false; }
+  if (pinMode === "unlock") {
+    hashPin(p1).then(function (h) {
+      done();
+      if (h === pinHash()) {
+        pinFails = 0; setAdmin(true); closeSheets(); render();
+        toast("সুপার এডমিন মোড চালু হয়েছে");
+      } else {
+        pinFails++;
+        if (pinFails >= 5) { pinLockedUntil = Date.now() + 60000; pinFails = 0; }
+        err.textContent = "ভুল পিন — আবার চেষ্টা করুন।";
+      }
+    });
+    return;
+  }
+  var p2 = ($("pin2") || {}).value || "";
+  if (p1 !== p2) { done(); err.textContent = "দুইবার দেওয়া পিন মিলছে না।"; return; }
+  function saveNewPin() {
+    return hashPin(p1).then(function (h) {
+      try { localStorage.setItem(PIN_KEY, h); } catch (e) {}
+    });
+  }
+  if (pinMode === "change") {
+    hashPin(($("pin0") || {}).value || "").then(function (h) {
+      if (h !== pinHash()) { done(); err.textContent = "বর্তমান পিন ভুল।"; return; }
+      saveNewPin().then(function () {
+        done(); closeSheets(); toast("পিন বদলানো হয়েছে");
+      });
+    });
+  } else {
+    saveNewPin().then(function () {
+      done(); setAdmin(true); closeSheets(); render();
+      toast("পিন সেট হয়েছে — সুপার এডমিন মোড চালু");
+    });
+  }
+});
+
+/* ---------------- tasbih form (admin) ---------------- */
+var editingId = null;
+function openForm(id) {
+  if (!admin) { toast("শুধু সুপার এডমিন তসবিহ যোগ করতে পারেন"); return; }
+  editingId = id;
+  var t = id ? tasbihs.find(function (x) { return x.id === id; }) : null;
+  $("formTitle").textContent = t ? "তসবিহ এডিট করুন" : "নতুন তসবিহ যোগ করুন";
+  $("fArabic").value = t ? t.arabic : "";
+  $("fName").value = t ? t.name : "";
+  $("fMeaning").value = t ? t.meaning : "";
+  $("fReference").value = t ? t.reference : "";
+  $("fTarget").value = t ? t.target : 33;
+  $("formErr").textContent = "";
+  $("formReport").innerHTML = "";
+  openSheet("sheet-form");
+}
+$("formVerifyBtn").addEventListener("click", function () {
+  var ref = $("fReference").value.trim(), ar = $("fArabic").value.trim();
+  if (!ref) { $("formErr").textContent = "যাচাইয়ের জন্য রেফারেন্স দিন।"; return; }
+  if (!ar) { $("formErr").textContent = "যাচাইয়ের জন্য আরবি লেখা দিন।"; return; }
+  $("formErr").textContent = "";
+  $("formReport").innerHTML = '<div class="report"><span class="spin"></span> রেফারেন্স যাচাই হচ্ছে…</div>';
+  verifyReference(ar, ref).then(function (rep) {
+    $("formReport").innerHTML = reportHtml(rep);
+  });
+});
+$("formSave").addEventListener("click", function () {
+  if (!admin) return;
+  var ar = $("fArabic").value.trim(), nm = $("fName").value.trim();
+  var target = Math.max(1, Math.min(100000, parseInt($("fTarget").value, 10) || 33));
+  if (!ar || !nm) { $("formErr").textContent = "আরবি লেখা ও বাংলা উচ্চারণ আবশ্যক।"; return; }
+  var fields = { arabic: ar, name: nm, meaning: $("fMeaning").value.trim(),
+    reference: $("fReference").value.trim(), target: target,
+    motivation: motivationFor(nm) };
+  var wasEdit = !!editingId;
+  if (wasEdit) {
+    var t = tasbihs.find(function (x) { return x.id === editingId; });
+    if (t) Object.assign(t, fields);
+  } else {
+    var item = Object.assign({ id: slugId(nm), preset: false }, fields);
+    tasbihs.push(item);
+    state.selectedId = item.id; save();
+  }
+  render(); closeSheets();
+  toast(wasEdit ? "তসবিহ আপডেট হয়েছে" : "নতুন তসবিহ যোগ হয়েছে");
+  publishList((wasEdit ? "Update tasbih: " : "Add tasbih: ") + nm);
+});
+
+/* ---------------- suggestions ---------------- */
+function normalizeArabicStrong(s) {
+  return String(s || "")
+    .replace(/[ً-ٰٟـۖ-ۭ]/g, "")
+    .replace(/[آأإٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
+    .replace(/ؤ/g, "و").replace(/ئ/g, "ي")
+    .replace(/[^ء-ي\s]/g, " ").replace(/\s+/g, " ").trim();
+}
+function openSuggest() {
+  $("suggestErr").textContent = "";
+  $("suggestReport").innerHTML = "";
+  openSheet("sheet-suggest");
+}
+function aiReportText(rep) {
+  var lines = ["AI যাচাই: " + rep.statusLabel +
+    (rep.confidence !== null && rep.confidence !== undefined
+      ? " • আস্থা " + rep.confidence + "%" : "")];
+  if (rep.sourceLabel) lines.push("সূত্র: " + rep.sourceLabel + (rep.grade ? " • মান: " + rep.grade : ""));
+  if (rep.summary) lines.push(rep.summary);
+  if (rep.evidenceArabic) lines.push("প্রমাণ (মূল আরবি): " + rep.evidenceArabic);
+  if (rep.evidenceTranslation) lines.push("অর্থ: " + rep.evidenceTranslation);
+  if (rep.sourceUrl) lines.push("মূল সূত্র: " + rep.sourceUrl);
+  return lines.join("\n");
+}
+$("suggestSubmit").addEventListener("click", function () {
+  var ar = $("sArabic").value.trim(), nm = $("sName").value.trim(),
+      mn = $("sMeaning").value.trim(), ref = $("sReference").value.trim();
+  var err = $("suggestErr");
+  if (!ar || !nm || !mn) { err.textContent = "আরবি লেখা, বাংলা উচ্চারণ ও অর্থ আবশ্যক।"; return; }
+  if (!ref) {
+    err.textContent = "সঠিক রেফারেন্স ছাড়া সাজেশন পাঠানো যাবে না — কুরআনের সূরা ও আয়াত অথবা হাদিসের বই ও নম্বর দিন।";
+    $("sReference").focus();
+    return;
+  }
+  var key = normalizeArabicStrong(ar);
+  if (tasbihs.some(function (t) { return normalizeArabicStrong(t.arabic) === key; })) {
+    err.textContent = "এই তসবিহটি ইতিমধ্যে তালিকায় আছে।"; return;
+  }
+  err.textContent = "";
+  var btn = $("suggestSubmit");
+  btn.disabled = true;
+  $("suggestReport").innerHTML = '<div class="report"><span class="spin"></span> AI রেফারেন্স যাচাই করছে…</div>';
+  var target = Math.max(1, Math.min(100000, parseInt($("sTarget").value, 10) || 33));
+  verifyReference(ar, ref).then(function (rep) {
+    btn.disabled = false;
+    var note = $("sNote").value.trim(), by = $("sBy").value.trim();
+    var aiText = aiReportText(rep) +
+      (by ? "\nসাজেশন দিয়েছেন: " + by : "") + (note ? "\nনোট: " + note : "");
+    var params = new URLSearchParams({
+      template: "tasbih-suggestion.yml",
+      title: "[সাজেশন] " + nm,
+      arabic: ar, transliteration: nm, meaning: mn, reference: ref,
+      target: String(target), ai_report: aiText
+    });
+    var issueUrl = repoUrl() + "/issues/new?" + params.toString();
+    $("suggestReport").innerHTML = reportHtml(rep) +
+      '<div class="note">পরের ধাপ: নিচের বাটনে GitHub-এর পেজ খুলবে, সেখানে <b>GitHub অ্যাকাউন্টে লগইন</b> করে “Submit new issue” চাপলেই সাজেশন জমা হবে। সুপার এডমিন যাচাই করে অনুমোদন দিলেই কেবল তালিকায় যোগ হবে — তার আগে গোনা যাবে না।</div>' +
+      '<a class="btn btn-gold wide-btn" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="' +
+      esc(issueUrl) + '">GitHub-এ সাজেশন জমা দিন</a>';
+  }).catch(function () {
+    btn.disabled = false;
+    $("suggestReport").innerHTML = "";
+    err.textContent = "যাচাই করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।";
+  });
+});
+
+var pendingSuggestions = [];
+function parseIssueBody(body) {
+  var fields = {}, current = null;
+  String(body || "").split(/\r?\n/).forEach(function (line) {
+    var m = line.match(/^###\s+(.+?)\s*$/);
+    if (m) { current = m[1].trim(); fields[current] = ""; }
+    else if (current) fields[current] += (fields[current] ? "\n" : "") + line;
+  });
+  Object.keys(fields).forEach(function (k) {
+    fields[k] = fields[k].trim();
+    if (fields[k] === "_No response_") fields[k] = "";
+  });
+  return fields;
+}
+function openSuggestions() {
+  openSheet("sheet-suggestions");
+  $("sugList").innerHTML = '<p class="sub"><span class="spin"></span> GitHub থেকে সাজেশন আনা হচ্ছে…</p>';
+  ghApi("/issues?labels=tasbih-suggestion&state=open&per_page=50").then(function (rows) {
+    pendingSuggestions = (rows || []).filter(function (r) { return !r.pull_request; })
+      .map(function (r) {
+        var f = parseIssueBody(r.body);
+        return { number: r.number, title: r.title, url: r.html_url,
+          arabic: f["আরবি লেখা"] || "", name: f["বাংলা উচ্চারণ"] || "",
+          meaning: f["বাংলা অর্থ"] || "", reference: f["সঠিক রেফারেন্স (বাধ্যতামূলক)"] || "",
+          target: Math.max(1, Math.min(100000, parseInt(f["টার্গেট সংখ্যা"], 10) || 33)),
+          aiReport: f["AI রেফারেন্স যাচাই রিপোর্ট"] || "" };
+      });
+    renderSuggestions();
+  }).catch(function (e) {
+    $("sugList").innerHTML = '<p class="sub">GitHub থেকে সাজেশন আনা যায়নি (' +
+      esc(e.message) + ')। <a href="' + repoUrl() +
+      '/issues?q=is%3Aissue+is%3Aopen+label%3Atasbih-suggestion" target="_blank" rel="noopener" style="color:#f6c86b">GitHub-এ সরাসরি দেখুন</a></p>';
+  });
+}
+function renderSuggestions() {
+  var box = $("sugList");
+  if (!pendingSuggestions.length) {
+    box.innerHTML = '<p class="sub">কোনো বিচারাধীন সাজেশন নেই।</p>';
+    return;
+  }
+  var hasToken = !!githubToken();
+  box.innerHTML = (hasToken ? "" :
+    '<div class="note">GitHub টোকেন সেভ করা নেই, তাই অনুমোদন/বাতিল সরাসরি এখান থেকে হবে না — বাটন চাপলে Issue-টা GitHub-এ খুলবে, সেখান থেকে নিজে সামলাতে হবে। সেটিংসে টোকেন দিলে এখান থেকেই এক ক্লিকে হবে।</div>') +
+    pendingSuggestions.map(function (sg) {
+    var verified = /মিল পাওয়া গেছে/.test(sg.aiReport);
+    return '<div class="tcard" style="display:block">' +
+      '<div class="ar" style="text-align:right;font-size:1.7rem">' + esc(sg.arabic) + "</div>" +
+      '<div class="nm">' + esc(sg.name || sg.title) + "</div>" +
+      '<div class="mt">অর্থ: ' + esc(sg.meaning) + "</div>" +
+      '<div class="mt">রেফারেন্স: ' + esc(sg.reference) + "  •  টার্গেট " + num(sg.target) + "</div>" +
+      (sg.aiReport ? '<div class="report ' + (verified ? "verified" : "not_found") +
+        '"><div class="r-head">AI যাচাই রিপোর্ট</div><div style="white-space:pre-wrap">' +
+        esc(sg.aiReport) + "</div></div>" : "") +
+      '<div class="btn-row" style="justify-content:flex-start;margin-top:12px">' +
+      '<button class="btn btn-gold" data-approve="' + sg.number + '">অনুমোদন দিন</button>' +
+      '<button class="btn btn-danger" data-reject="' + sg.number + '">বাতিল করুন</button>' +
+      '<a class="btn btn-ghost" style="text-decoration:none" target="_blank" rel="noopener" href="' +
+        esc(sg.url) + '">GitHub-এ দেখুন</a>' +
+      "</div></div>";
+  }).join("");
+  box.querySelectorAll("[data-approve]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sg = pendingSuggestions.find(function (x) { return x.number === Number(b.dataset.approve); });
+      if (!githubToken()) { window.open(sg.url, "_blank", "noopener"); return; }
+      var doApprove = function () {
+        b.disabled = true; b.textContent = "কমিট হচ্ছে…";
+        ghApi("/contents/data/tasbih.json?ref=" + GITHUB_BRANCH).then(function (file) {
+          var current = JSON.parse(b64DecodeUtf8(file.content));
+          var items = Array.isArray(current) ? current : (current.items || []);
+          var key = normalizeArabicStrong(sg.arabic);
+          if (items.some(function (it) { return normalizeArabicStrong(it.arabic) === key; }))
+            throw new Error("duplicate");
+          var id = slugId(sg.name);
+          while (items.some(function (it) { return it.id === id; })) id = id + "-2";
+          items.push({ id: id, arabic: sg.arabic, transliteration: sg.name,
+            meaning: sg.meaning, reference: sg.reference, target: sg.target,
+            is_preset: false,
+            sort_order: items.reduce(function (mx, it) {
+              return Math.max(mx, it.sort_order || 0); }, 0) + 10 });
+          return commitItems(items, "Approve tasbih suggestion #" + sg.number + ": " + sg.name)
+            .then(function () { return items; });
+        }).then(function (items) {
+          applyList(items); githubOnline = true; render();
+          return closeIssueWithComment(sg.number,
+            "আলহামদুলিল্লাহ! সাজেশনটি যাচাই করে অনুমোদন দেওয়া হয়েছে এবং তসবিহর তালিকায় যোগ করা হয়েছে। জাযাকাল্লাহু খাইরান।");
+        }).then(function () {
+          toast("অনুমোদিত — তালিকায় যোগ হয়েছে, Issue বন্ধ হয়েছে");
+          openSuggestions();
+        }).catch(function (e) {
+          b.disabled = false; b.textContent = "অনুমোদন দিন";
+          toast(e.message === "duplicate"
+            ? "এই তসবিহটি ইতিমধ্যে তালিকায় আছে"
+            : "অনুমোদন করা যায়নি (" + e.message + ")");
+        });
+      };
+      if (!/মিল পাওয়া গেছে/.test(sg.aiReport)) {
+        confirmSheet("সতর্কতা",
+          "AI যাচাইয়ে এই রেফারেন্সের মিল নিশ্চিত হয়নি। তবু কি অনুমোদন দেবেন? চূড়ান্ত সিদ্ধান্ত আপনার।",
+          doApprove, "তবু অনুমোদন দিন");
+      } else doApprove();
+    });
+  });
+  box.querySelectorAll("[data-reject]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var sg = pendingSuggestions.find(function (x) { return x.number === Number(b.dataset.reject); });
+      if (!githubToken()) { window.open(sg.url, "_blank", "noopener"); return; }
+      confirmSheet("বাতিল করবেন?", "“" + (sg.name || sg.title) +
+        "” সাজেশনটি বাতিল হয়ে Issue বন্ধ হয়ে যাবে, তালিকায় যোগ হবে না।",
+        function () {
+          closeIssueWithComment(sg.number,
+            "সাজেশনের জন্য জাযাকাল্লাহু খাইরান। যাচাইয়ের পর এই সাজেশনটি এখন তালিকায় যোগ করা হচ্ছে না। সঠিক রেফারেন্সসহ আবার সাজেশন দিতে পারেন।")
+          .then(function () { toast("সাজেশন বাতিল হয়েছে"); openSuggestions(); })
+          .catch(function (e) { toast("বাতিল করা যায়নি (" + e.message + ")"); });
+        }, "হ্যাঁ, বাতিল করুন");
+    });
+  });
+}
+
+/* ---------------- AI reference check ---------------- */
+var SURAH_BN = ["ফাতিহা","বাকারা","আলে ইমরান","নিসা","মায়েদা","আনআম","আরাফ","আনফাল","তাওবা","ইউনুস","হুদ","ইউসুফ","রাদ","ইবরাহিম","হিজর","নাহল","ইসরা","কাহফ","মারইয়াম","ত্বহা","আম্বিয়া","হজ্জ","মুমিনুন","নুর","ফুরকান","শুআরা","নামল","কাসাস","আনকাবুত","রুম","লুকমান","সাজদা","আহযাব","সাবা","ফাতির","ইয়াসিন","সাফফাত","সোয়াদ","যুমার","গাফির","ফুসসিলাত","শুরা","যুখরুফ","দুখান","জাসিয়া","আহকাফ","মুহাম্মাদ","ফাতহ","হুজুরাত","কাফ","যারিয়াত","তুর","নাজম","কামার","রহমান","ওয়াকিয়া","হাদিদ","মুজাদালা","হাশর","মুমতাহিনা","সাফ","জুমুআ","মুনাফিকুন","তাগাবুন","তালাক","তাহরিম","মুলক","কালাম","হাক্কা","মাআরিজ","নুহ","জিন","মুজাম্মিল","মুদ্দাসসির","কিয়ামা","ইনসান","মুরসালাত","নাবা","নাজিয়াত","আবাসা","তাকভির","ইনফিতার","মুতাফফিফিন","ইনশিকাক","বুরুজ","তারিক","আলা","গাশিয়া","ফাজর","বালাদ","শামস","লাইল","দুহা","শারহ","তীন","আলাক","কদর","বাইয়িনা","যিলযাল","আদিয়াত","কারিয়া","তাকাসুর","আসর","হুমাযা","ফীল","কুরাইশ","মাউন","কাওসার","কাফিরুন","নাসর","লাহাব","ইখলাস","ফালাক","নাস"];
+var SURAH_EN = ["al-fatihah","al-baqarah","aal-e-imran","an-nisa","al-maidah","al-anam","al-araf","al-anfal","at-tawbah","yunus","hud","yusuf","ar-rad","ibrahim","al-hijr","an-nahl","al-isra","al-kahf","maryam","ta-ha","al-anbiya","al-hajj","al-muminun","an-nur","al-furqan","ash-shuara","an-naml","al-qasas","al-ankabut","ar-rum","luqman","as-sajdah","al-ahzab","saba","fatir","ya-sin","as-saffat","sad","az-zumar","ghafir","fussilat","ash-shura","az-zukhruf","ad-dukhan","al-jathiyah","al-ahqaf","muhammad","al-fath","al-hujurat","qaf","adh-dhariyat","at-tur","an-najm","al-qamar","ar-rahman","al-waqiah","al-hadid","al-mujadila","al-hashr","al-mumtahanah","as-saff","al-jumuah","al-munafiqun","at-taghabun","at-talaq","at-tahrim","al-mulk","al-qalam","al-haqqah","al-maarij","nuh","al-jinn","al-muzzammil","al-muddaththir","al-qiyamah","al-insan","al-mursalat","an-naba","an-naziat","abasa","at-takwir","al-infitar","al-mutaffifin","al-inshiqaq","al-buruj","at-tariq","al-ala","al-ghashiyah","al-fajr","al-balad","ash-shams","al-layl","ad-duha","ash-sharh","at-tin","al-alaq","al-qadr","al-bayyinah","az-zalzalah","al-adiyat","al-qariah","at-takathur","al-asr","al-humazah","al-fil","quraysh","al-maun","al-kawthar","al-kafirun","an-nasr","al-lahab","al-ikhlas","al-falaq","an-nas"];
+var SURAH_ALIASES = { "বাক্বারা":2, "ফাতেহা":1, "ইমরান":3, "মায়িদা":5, "তওবা":9, "কাহাফ":18, "মরিয়ম":19, "তোহা":20, "ইয়াসীন":36, "ছোয়াদ":38, "মুমিন":40, "মুহাম্মদ":47, "আর-রহমান":55, "দাহর":76, "ইখলাছ":112, "নাছ":114, "ফালাক্ব":113 };
+var HADITH_BOOKS = [
+  { slug: "bukhari", labelBn: "সহীহ বুখারী", sunnahSlug: "bukhari", inDataset: true, aliases: ["বুখারী","বুখারি","bukhari"] },
+  { slug: "muslim", labelBn: "সহীহ মুসলিম", sunnahSlug: "muslim", inDataset: true, aliases: ["মুসলিম","muslim"] },
+  { slug: "tirmidhi", labelBn: "জামে তিরমিযী", sunnahSlug: "tirmidhi", inDataset: true, aliases: ["তিরমিযী","তিরমিজি","তিরমিযি","tirmidhi"] },
+  { slug: "abudawud", labelBn: "সুনানে আবু দাউদ", sunnahSlug: "abudawud", inDataset: true, aliases: ["আবু দাউদ","abu dawud","abudawud","abu dawood"] },
+  { slug: "nasai", labelBn: "সুনানে নাসায়ী", sunnahSlug: "nasai", inDataset: true, aliases: ["নাসায়ী","নাসাই","nasai"] },
+  { slug: "ibnmajah", labelBn: "সুনানে ইবনে মাজাহ", sunnahSlug: "ibnmajah", inDataset: true, aliases: ["ইবনে মাজাহ","ইবন মাজাহ","ibn majah","ibnmajah"] },
+  { slug: "malik", labelBn: "মুয়াত্তা মালিক", sunnahSlug: "malik", inDataset: true, aliases: ["মুয়াত্তা","মুআত্তা","muwatta"] },
+  { slug: "nawawi", labelBn: "আরবাঈন নববী", sunnahSlug: "nawawi40", inDataset: true, aliases: ["আরবাঈন","চল্লিশ হাদিস","nawawi"] },
+  { slug: "riyadussalihin", labelBn: "রিয়াদুস সালেহীন", sunnahSlug: "riyadussalihin", inDataset: false, aliases: ["রিয়াদুস সালেহীন","রিয়াজুস সালেহীন","রিয়াদুস সালিহীন","riyad"] },
+  { slug: "hisnulmuslim", labelBn: "হিসনুল মুসলিম", sunnahSlug: "hisnulmuslim", inDataset: false, aliases: ["হিসনুল মুসলিম","hisnul"] },
+  { slug: "mishkat", labelBn: "মিশকাতুল মাসাবিহ", sunnahSlug: "mishkat", inDataset: false, aliases: ["মিশকাত","mishkat"] }
+];
+function latinDigits(s) {
+  return String(s)
+    .replace(/[০-৯]/g, function (d) { return String(BN_DIGITS.indexOf(d)); })
+    .replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); })
+    .replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); });
+}
+function bnNum(n) { return String(n).replace(/\d/g, function (d) { return BN_DIGITS[Number(d)]; }); }
+function normNameToken(t) {
+  return t.toLowerCase().replace(/[ঈী]/g, "ই").replace(/[ঊূ]/g, "উ")
+    .replace(/^(আল|আর|আশ|আন|আত|আদ|আয|আস)-/, "")
+    .replace(/^(al|ar|ash|an|at|ad|az|as)-/, "")
+    .replace(/[^a-zঀ-৿]/g, "");
+}
+function findSurahByName(ref) {
+  var tokens = latinDigits(ref).split(/[\s,;।()[\]]+/).filter(Boolean).map(normNameToken);
+  var best = null;
+  function consider(name, surah) {
+    var parts = name.split(/[\s-]+/).filter(Boolean).map(normNameToken);
+    if (!parts.length || parts.some(function (p) { return !p; })) return;
+    for (var i = 0; i + parts.length <= tokens.length; i++) {
+      if (parts.every(function (p, k) { return tokens[i + k] === p; })) {
+        if (!best || parts.length > best.len) best = { surah: surah, len: parts.length };
+      }
+    }
+  }
+  SURAH_BN.forEach(function (n, i) { consider(n, i + 1); });
+  SURAH_EN.forEach(function (n, i) { consider(n, i + 1); });
+  Object.keys(SURAH_ALIASES).forEach(function (a) { consider(a, SURAH_ALIASES[a]); });
+  return best ? best.surah : null;
+}
+function parseReference(raw) {
+  var ref = latinDigits(raw).trim(), lower = ref.toLowerCase();
+  var numbers = (ref.match(/\d+/g) || []).map(Number);
+  for (var i = 0; i < HADITH_BOOKS.length; i++) {
+    var book = HADITH_BOOKS[i];
+    if (book.aliases.some(function (a) { return lower.indexOf(a.toLowerCase()) >= 0; })) {
+      if (/\d+\s*\/\s*\d+/.test(ref) && numbers.length === 2)
+        return { kind: "unknown", reason: "অধ্যায়/হাদিস আকারে দেওয়া নম্বর দিয়ে যাচাই করা যায় না — পুরো বইয়ের হাদিস নম্বর দিন (যেমন: সহীহ বুখারী ৬৪০৩)" };
+      var number = numbers[numbers.length - 1];
+      if (!number || number < 1)
+        return { kind: "unknown", reason: book.labelBn + "-এর হাদিস নম্বর পাওয়া যায়নি — বইয়ের নামের সঙ্গে হাদিস নম্বর দিন" };
+      return { kind: "hadith", book: book, number: number };
+    }
+  }
+  var colon = ref.match(/(\d{1,3})\s*[:：]\s*(\d{1,3})/);
+  var byName = findSurahByName(ref);
+  var isQuran = /সূরা|সুরা|surah|sura|কুরআন|quran|আয়াত|ayah|ayat/i.test(ref) || colon || byName;
+  if (isQuran) {
+    if (colon) {
+      var surah = Number(colon[1]), ayah = Number(colon[2]);
+      if (surah >= 1 && surah <= 114 && ayah >= 1)
+        return { kind: "quran", surah: surah, ayah: ayah, nameMismatch: byName !== null && byName !== surah };
+      return { kind: "unknown", reason: "সূরার নম্বর ১–১১৪-এর মধ্যে হতে হবে" };
+    }
+    if (byName !== null) {
+      var ay = numbers[numbers.length - 1];
+      if (ay && ay >= 1) return { kind: "quran", surah: byName, ayah: ay, nameMismatch: false };
+      return { kind: "unknown", reason: "সূরা " + SURAH_BN[byName - 1] + "-এর আয়াত নম্বর পাওয়া যায়নি — আয়াত নম্বরসহ রেফারেন্স দিন" };
+    }
+    if (numbers.length >= 2 && numbers[0] >= 1 && numbers[0] <= 114 && numbers[1] >= 1)
+      return { kind: "quran", surah: numbers[0], ayah: numbers[1], nameMismatch: false };
+    return { kind: "unknown", reason: "কুরআনের রেফারেন্স বোঝা যায়নি — সূরার নাম ও আয়াত নম্বর দিন (যেমন: সূরা বাকারা ২:১৫২)" };
+  }
+  return { kind: "unknown", reason: "রেফারেন্সের ধরন বোঝা যায়নি — কুরআনের সূরা ও আয়াত (সূরা বাকারা ২:১৫২) অথবা হাদিসের বই ও নম্বর (সহীহ বুখারী ৬৪০৩) আকারে দিন" };
+}
+function arabicSimilarity(submitted, source) {
+  var sub = normalizeArabicStrong(submitted).split(" ").filter(Boolean);
+  var src = normalizeArabicStrong(source).split(" ").filter(Boolean);
+  if (!sub.length || !src.length) return 0;
+  if (src.join(" ").indexOf(sub.join(" ")) >= 0) return 1;
+  var srcSet = {};
+  src.forEach(function (t) { srcSet[t] = true; });
+  var contained = sub.filter(function (t) { return srcSet[t]; }).length / sub.length;
+  var best = 0, dp = new Array(src.length + 1).fill(0);
+  for (var i = 1; i <= sub.length; i++) {
+    var prev = 0;
+    for (var j = 1; j <= src.length; j++) {
+      var tmp = dp[j];
+      dp[j] = sub[i - 1] === src[j - 1] ? prev + 1 : 0;
+      if (dp[j] > best) best = dp[j];
+      prev = tmp;
+    }
+  }
+  return Math.max(contained * 0.85, best / sub.length, contained === 1 ? 0.92 : 0);
+}
+function fetchJson(url) {
+  function attempt(n) {
+    return fetch(url).then(function (res) {
+      if (!res.ok) return { status: res.status, json: null };
+      return res.json().then(function (j) { return { status: res.status, json: j }; });
+    }).catch(function (e) {
+      if (n > 0) return attempt(n - 1);
+      throw e;
+    });
+  }
+  return attempt(1);
+}
+function fetchHadithEntry(book, seq) {
+  return fetchJson("https://cdn.jsdelivr.net/gh/fawazahmed0/hadith-api@1/editions/ara-" +
+    book.slug + "/" + seq + ".json").then(function (r) {
+    if (r.status === 404) return null;
+    var first = r.json && r.json.hadiths && r.json.hadiths[0];
+    if (!first || typeof first.text !== "string") throw new Error("shape");
+    var n = Number(first.arabicnumber);
+    return { seq: seq, arabicNumber: isFinite(n) ? n : null, text: first.text, grades: first.grades };
+  });
+}
+function gradeLabel(grades) {
+  if (!Array.isArray(grades) || !grades.length) return "";
+  var map = { sahih: "সহীহ", hasan: "হাসান", daif: "যঈফ", "da'if": "যঈফ", mawdu: "জাল (মাওদু)" };
+  var parts = [];
+  grades.forEach(function (g) {
+    if (!g || !g.grade) return;
+    var bn = map[String(g.grade).toLowerCase()] || g.grade;
+    parts.push(g.name ? bn + " (" + g.name + ")" : bn);
+  });
+  return parts.filter(function (v, i) { return parts.indexOf(v) === i; }).join("; ");
+}
+function fetchHadith(book, number) {
+  var label = book.labelBn + " " + bnNum(number);
+  var url = "https://sunnah.com/" + book.sunnahSlug + ":" + number;
+  if (!book.inDataset)
+    return Promise.resolve({ state: "error", sourceLabel: label, sourceUrl: url,
+      message: book.labelBn + "-এর লেখা আমাদের সূত্র-ডেটাবেসে নেই, তাই অটোমেটিক যাচাই করা যায়নি — সুপার এডমিনকে নিজে যাচাই করতে হবে" });
+  return fetchHadithEntry(book, number).then(function (direct) {
+    if (direct && direct.arabicNumber === number)
+      return { state: "found", entry: direct, sourceLabel: label, sourceUrl: url };
+    if (number > 12000 && !direct)
+      return { state: "not_found", sourceLabel: label, sourceUrl: url };
+    /* standard number may differ from dataset sequence (e.g. Sahih Muslim):
+       binary search + neighbourhood scan on arabicnumber */
+    var lo = 1, hi = 9000, bestSeq = direct ? direct.seq : 1, bestDiff = Infinity, found = null;
+    function step(n) {
+      if (found || n <= 0 || lo > hi) return Promise.resolve();
+      var mid = Math.floor((lo + hi) / 2);
+      return fetchHadithEntry(book, mid).then(function (entry) {
+        if (!entry) { hi = mid - 1; }
+        else if (entry.arabicNumber === null) { lo = mid + 1; }
+        else {
+          var diff = Math.abs(entry.arabicNumber - number);
+          if (diff < bestDiff) { bestDiff = diff; bestSeq = entry.seq; }
+          if (entry.arabicNumber === number) found = entry;
+          else if (entry.arabicNumber < number) lo = mid + 1;
+          else hi = mid - 1;
+        }
+        return step(n - 1);
+      });
+    }
+    return step(20).then(function () {
+      if (found) return { state: "found", entry: found, sourceLabel: label, sourceUrl: url };
+      var seqs = [];
+      for (var s = Math.max(1, bestSeq - 40); s <= bestSeq + 40; s++) seqs.push(s);
+      function scan(i) {
+        if (i >= seqs.length) return Promise.resolve(null);
+        return Promise.all(seqs.slice(i, i + 20).map(function (sq) {
+          return fetchHadithEntry(book, sq).catch(function () { return null; });
+        })).then(function (entries) {
+          var hit = entries.find(function (e) { return e && e.arabicNumber === number; });
+          return hit || scan(i + 20);
+        });
+      }
+      return scan(0).then(function (hit) {
+        return hit ? { state: "found", entry: hit, sourceLabel: label, sourceUrl: url }
+                   : { state: "not_found", sourceLabel: label, sourceUrl: url };
+      });
+    });
+  }).catch(function () {
+    return { state: "error", sourceLabel: label, sourceUrl: url,
+      message: "হাদিসের সূত্রে যোগাযোগ করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার যাচাই করুন" };
+  });
+}
+var STATUS_LABEL = { verified: "মিল পাওয়া গেছে", mismatch: "মিল নেই",
+  not_found: "সূত্রে পাওয়া যায়নি", unverified: "যাচাই করা যায়নি" };
+function makeReport(status, opts) {
+  return Object.assign({ status: status, statusLabel: STATUS_LABEL[status],
+    confidence: null, summary: "", evidenceArabic: "", evidenceTranslation: "",
+    grade: "", sourceLabel: "", sourceUrl: "", checkedAt: Date.now() }, opts || {});
+}
+function verifyReference(arabic, reference) {
+  var parsed = parseReference(reference);
+  if (parsed.kind === "unknown")
+    return Promise.resolve(makeReport("unverified", { summary: parsed.reason }));
+  if (parsed.kind === "quran") {
+    var label = "কুরআন — সূরা " + SURAH_BN[parsed.surah - 1] + " " +
+      bnNum(parsed.surah) + ":" + bnNum(parsed.ayah);
+    var url = "https://quran.com/" + parsed.surah + "/" + parsed.ayah;
+    return Promise.all([
+      fetchJson("https://api.alquran.cloud/v1/ayah/" + parsed.surah + ":" + parsed.ayah + "/quran-uthmani"),
+      fetchJson("https://api.alquran.cloud/v1/ayah/" + parsed.surah + ":" + parsed.ayah + "/bn.bengali")
+    ]).then(function (rs) {
+      if (rs[0].status === 404)
+        return makeReport("not_found", { sourceLabel: label, sourceUrl: url,
+          summary: "উল্লেখিত আয়াতটি সূত্রে পাওয়া যায়নি — সূরা ও আয়াত নম্বর ঠিক আছে কি না দেখুন।" });
+      var arText = rs[0].json && rs[0].json.data && rs[0].json.data.text;
+      if (!arText)
+        return makeReport("unverified", { sourceLabel: label, sourceUrl: url,
+          summary: "কুরআনের সূত্র থেকে আয়াতের লেখা পাওয়া যায়নি।" });
+      var bnText = (rs[1].json && rs[1].json.data && rs[1].json.data.text) || "";
+      var sim = arabicSimilarity(arabic, arText);
+      var conf = Math.round(sim * 100);
+      var issues = parsed.nameMismatch ? "রেফারেন্সে সূরার নাম ও নম্বর মিলছে না। " : "";
+      if (sim >= 0.6)
+        return makeReport("verified", { confidence: Math.max(conf, 85), sourceLabel: label,
+          sourceUrl: url, evidenceArabic: arText, evidenceTranslation: bnText,
+          summary: issues + "আরবি লেখাটি উল্লেখিত আয়াতের সঙ্গে মিলেছে।" });
+      return makeReport("mismatch", { confidence: conf, sourceLabel: label, sourceUrl: url,
+        evidenceArabic: arText, evidenceTranslation: bnText,
+        summary: issues + "আরবি লেখাটি উল্লেখিত আয়াতের সঙ্গে মিলছে না — রেফারেন্স নম্বর ভুল হতে পারে।" });
+    }).catch(function () {
+      return makeReport("unverified", { sourceLabel: label, sourceUrl: url,
+        summary: "কুরআনের সূত্রে (alquran.cloud) যোগাযোগ করা যায়নি — ইন্টারনেট সংযোগ দেখে আবার যাচাই করুন।" });
+    });
+  }
+  return fetchHadith(parsed.book, parsed.number).then(function (r) {
+    if (r.state === "error")
+      return makeReport("unverified", { sourceLabel: r.sourceLabel, sourceUrl: r.sourceUrl, summary: r.message });
+    if (r.state === "not_found")
+      return makeReport("not_found", { sourceLabel: r.sourceLabel, sourceUrl: r.sourceUrl,
+        summary: "উল্লেখিত নম্বরের হাদিসটি সূত্রে পাওয়া যায়নি — বই ও নম্বর ঠিক আছে কি না দেখুন।" });
+    var sim = arabicSimilarity(arabic, r.entry.text);
+    var conf = Math.round(sim * 100);
+    var grade = gradeLabel(r.entry.grades);
+    if (sim >= 0.6)
+      return makeReport("verified", { confidence: Math.max(conf, 85), sourceLabel: r.sourceLabel,
+        sourceUrl: r.sourceUrl, evidenceArabic: r.entry.text, grade: grade,
+        summary: "আরবি লেখাটি উল্লেখিত হাদিসের সঙ্গে মিলেছে।" });
+    return makeReport("mismatch", { confidence: conf, sourceLabel: r.sourceLabel,
+      sourceUrl: r.sourceUrl, evidenceArabic: r.entry.text, grade: grade,
+      summary: "আরবি লেখাটি উল্লেখিত হাদিসের সঙ্গে মিলছে না — রেফারেন্স নম্বর ভুল হতে পারে।" });
+  });
+}
+function reportHtml(rep) {
+  if (!rep) return '<div class="report unverified"><div class="r-head">যাচাই করা যায়নি</div>' +
+    "<div>এখনো যাচাই হয়নি — “আবার যাচাই করুন” চাপুন।</div></div>";
+  var h = '<div class="report ' + rep.status + '"><div class="r-head">AI যাচাই: ' +
+    esc(rep.statusLabel) +
+    (rep.confidence !== null && rep.confidence !== undefined
+      ? "  •  আস্থা " + num(rep.confidence) + "%" : "") + "</div>";
+  if (rep.sourceLabel) h += "<div>সূত্র: " + esc(rep.sourceLabel) +
+    (rep.grade ? "  •  মান: " + esc(rep.grade) : "") + "</div>";
+  if (rep.summary) h += "<div>" + esc(rep.summary) + "</div>";
+  if (rep.evidenceArabic) h += '<div class="evidence">' + esc(rep.evidenceArabic) + "</div>";
+  if (rep.evidenceTranslation) h += "<div>" + esc(rep.evidenceTranslation) + "</div>";
+  if (rep.sourceUrl) h += '<div><a href="' + esc(rep.sourceUrl) +
+    '" target="_blank" rel="noopener">মূল সূত্রে দেখুন</a></div>';
+  h += "</div>";
+  return h;
+}
+
+/* ---------------- export sheet ---------------- */
+$("exportCopy").addEventListener("click", function () {
+  var ta = $("exportJson");
+  ta.select();
+  function done() { toast("tasbih.json কপি হয়েছে"); }
+  if (navigator.clipboard && navigator.clipboard.writeText)
+    navigator.clipboard.writeText(ta.value).then(done, function () {
+      document.execCommand("copy"); done();
+    });
+  else { document.execCommand("copy"); done(); }
+});
+$("exportDownload").addEventListener("click", function () {
+  var blob = new Blob([$("exportJson").value], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "tasbih.json";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+});
+$("exportGithub").addEventListener("click", function () {
+  if (!repoKnown()) return;
+  window.open(repoUrl() + "/edit/" + GITHUB_BRANCH + "/data/tasbih.json", "_blank", "noopener");
+});
+
+/* ---------------- init ---------------- */
+window.addEventListener("resize", render);
+render();
+loadGithubList();
+</script>
+</body>
+</html>
