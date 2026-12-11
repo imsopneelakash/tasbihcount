@@ -9,7 +9,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 
-import androidx.core.app.NotificationCompat;
+import android.app.Notification;
 
 public class ReminderReceiver extends BroadcastReceiver {
 
@@ -40,9 +40,10 @@ public class ReminderReceiver extends BroadcastReceiver {
                 context, 0, open,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
 
-        NotificationCompat.Builder builder =
-                new NotificationCompat.Builder(context, "tasbih_reminder")
-                        .setSmallIcon(R.drawable.ic_launcher_foreground)
+        Notification.Builder builder = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                ? new Notification.Builder(context, "tasbih_reminder")
+                : new Notification.Builder(context);
+        builder.setSmallIcon(R.drawable.ic_stat_tasbih)
                         .setContentTitle(title)
                         .setContentText(body)
                         .setAutoCancel(true)
