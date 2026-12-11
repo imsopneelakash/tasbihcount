@@ -44,10 +44,14 @@ public class MainActivity extends Activity {
         getWindow().setStatusBarColor(0xFF0B0F0C);
         getWindow().setNavigationBarColor(0xFF0B0F0C);
 
+        java.util.List<String> needed = new java.util.ArrayList<>();
         if (Build.VERSION.SDK_INT >= 33
                 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
                         != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+            needed.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (!needed.isEmpty()) {
+            requestPermissions(needed.toArray(new String[0]), 7);
         }
 
         webView = new WebView(this);
@@ -116,6 +120,54 @@ public class MainActivity extends Activity {
             return true;
         }
         return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 8) {
+            boolean granted = false;
+            for (int result : grantResults) {
+                if (result == PackageManager.PERMISSION_GRANTED) {
+                    granted = true;
+                    break;
+                }
+            }
+            dispatchLocationEvent(granted);
+        }
+    }
+
+    private void dispatchLocationEvent(boolean granted) {
+        if (webView != null) {
+            String event = granted ? "tasbih-location-granted" : "tasbih-location-denied";
+            webView.evaluateJavascript(
+                    "window.dispatchEvent(new Event('" + event + "'))", null);
+        }
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 8) {
+            boolean granted = false;
+            for (int result : grantResults) {
+                if (result == PackageManager.PERMISSION_GRANTED) {
+                    granted = true;
+                    break;
+                }
+            }
+            dispatchLocationEvent(granted);
+        }
+    }
+
+    private void dispatchLocationEvent(boolean granted) {
+        if (webView != null) {
+            webView.evaluateJavascript(
+                    "window.dispatchEvent(new Event('tasbih-location-"
+                            + (granted ? "granted" : "denied") + "'))", null);
+        }
     }
 
     @Override
@@ -210,6 +262,22 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public void requestLocationPermission() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                == PackageManager.PERMISSION_GRANTED) {
+                    dispatchLocationEvent(true);
+                } else {
+                    requestPermissions(new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION}, 8);
+                }
+            });
+        }
+
+        @JavascriptInterface
         public void setVolumeCountingEnabled(boolean enabled) {
             volumeCountingEnabled = enabled;
         }
@@ -219,6 +287,22 @@ public class MainActivity extends Activity {
             scheduleReminder(MainActivity.this, hour, minute,
                     title == null ? "জিকিরের সময়" : title,
                     body == null ? "আজকের জিকির সম্পূর্ণ করুন" : body);
+        }
+
+        @JavascriptInterface
+        public void requestLocationPermission() {
+            runOnUiThread(() -> {
+                if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION)
+                        == PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION)
+                                == PackageManager.PERMISSION_GRANTED) {
+                    dispatchLocationEvent(true);
+                } else {
+                    requestPermissions(new String[]{
+                            Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION}, 8);
+                }
+            });
         }
 
         @JavascriptInterface
