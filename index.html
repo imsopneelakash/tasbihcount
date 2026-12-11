@@ -261,6 +261,10 @@
   .note { background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 12px; padding: 10px 12px;
     color: #e8d5b5; font-size: .9rem; margin-top: 14px; line-height: 1.55; }
   .wide-btn { width: 100%; margin-top: 12px; }
+  #cardImg { width: 100%; max-height: 54dvh; object-fit: contain; display: block;
+    border-radius: 14px; background: #140b04; border: 1px solid #e8b64c33; }
+  #cardStatus { margin: 12px 0 0; color: #e8d5b5; font-size: .93rem; line-height: 1.55; }
+  #cardStatus:empty { margin: 0; }
 
   .report { border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-size: .93rem; line-height: 1.6;
     border: 1px solid #ffffff22; background: #00000044; }
@@ -799,6 +803,19 @@
   </div>
 </section>
 
+<!-- Share card preview -->
+<section class="sheet" id="sheet-card" aria-label="শেয়ার কার্ড">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>শেয়ার কার্ড</h2>
+  <p class="sub" id="cardSub">কার্ড তৈরি হয়েছে — গ্যালারিতে সেভ করুন অথবা সরাসরি শেয়ার করুন</p>
+  <img id="cardImg" alt="তসবিহর শেয়ার কার্ডের ছবি">
+  <p id="cardStatus" role="status"></p>
+  <button class="btn btn-gold wide-btn" id="cardSaveBtn">গ্যালারিতে সেভ করুন</button>
+  <button class="btn btn-ghost wide-btn" id="cardShareBtn">শেয়ার করুন</button>
+  <button class="btn btn-ghost wide-btn" data-close>বন্ধ করুন</button>
+</section>
+
 <div id="updateBanner" role="status">
   <div class="u-title" id="updateTitle"></div>
   <p class="u-notes" id="updateNotes"></p>
@@ -820,8 +837,8 @@
 <script>
 "use strict";
 /* ---------------- constants ---------------- */
-var APP_VERSION = "1.3";
-var APP_VERSION_CODE = 4;
+var APP_VERSION = "1.4";
+var APP_VERSION_CODE = 5;
 var MATERIALS = [
   { name: "গাঢ় কাঠ", light: "#c08a5a", base: "#6b3f22", dark: "#331c0c", seg: "#8a5a33" },
   { name: "কুকা কাঠ", light: "#eab27a", base: "#a8642c", dark: "#54300f", seg: "#c07f3e" },
@@ -2778,11 +2795,16 @@ function exitRoutine(silent) {
   if (!silent) { render(); toast("রুটিন থেকে বের হয়েছেন"); }
 }
 
-/* ---------------- audio pronunciation (device TTS) ----------------
-   Uses the phone/browser's own Arabic voice (speechSynthesis) — no
-   audio files. If the device has no Arabic voice, say so honestly
-   instead of reading Arabic with a wrong-language voice. */
-var speakingBtn = null;
+/* ---------------- audio pronunciation ----------------
+   Order: 1) the Android app's native bridge
+   (window.AndroidBridge.speakArabic — Android TextToSpeech with an
+   Arabic locale), because a WebView's speechSynthesis usually has
+   no Arabic voice even when the phone does; 2) the browser's own
+   Arabic voice via speechSynthesis (web version); 3) an honest
+   message with guidance — never read Arabic in a wrong-language
+   voice. Every শুনুন button (counting, routines, duas) goes
+   through speakArabic(), so they all share this path. */
+var speakingBtn = null, speakTimer = null;
 function setSpeakLabel(btn, speaking) {
   if (!btn) return;
   btn.classList.toggle("speaking", speaking);
@@ -2790,9 +2812,24 @@ function setSpeakLabel(btn, speaking) {
   if (span) span.textContent = speaking ? "থামান" : "শুনুন";
   else btn.textContent = speaking ? "থামান" : "শুনুন";
 }
+function androidBridge() {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge.speakArabic === "function")
+      return window.AndroidBridge;
+  } catch (e) {}
+  return null;
+}
 function stopSpeak() {
+  clearTimeout(speakTimer); speakTimer = null;
+  var bridge = androidBridge();
+  if (bridge && typeof bridge.stopSpeaking === "function") {
+    try { bridge.stopSpeaking(); } catch (e) {}
+  }
   try { if (window.speechSynthesis) speechSynthesis.cancel(); } catch (e) {}
   if (speakingBtn) { setSpeakLabel(speakingBtn, false); speakingBtn = null; }
+}
+function noArabicVoiceToast() {
+  toast("এই ফোনে আরবি কণ্ঠ (Arabic voice) নেই, তাই শোনানো যাচ্ছে না। ফোনের Settings → Accessibility → Text-to-speech output → Google Text-to-speech-এ আরবি (العربية) ভাষার ডেটা ইনস্টল করলে শুনতে পারবেন। ততক্ষণ বাংলা উচ্চারণ দেখে পড়ুন");
 }
 function arabicVoice() {
   if (!window.speechSynthesis) return null;
@@ -2802,25 +2839,38 @@ function arabicVoice() {
 function speakArabic(text, btn) {
   if (speakingBtn === btn) { stopSpeak(); return; }
   stopSpeak();
+  var clean = String(text || "").replace(/[۝ۚۖ-ۭ]/g, " ").replace(/\s+/g, " ").trim();
+  if (!clean) return;
+  /* 1) Android app: native TextToSpeech through the bridge. */
+  var bridge = androidBridge();
+  if (bridge) {
+    var ok = false;
+    try { ok = bridge.speakArabic(clean) !== false; } catch (e) { ok = false; }
+    if (!ok) { noArabicVoiceToast(); return; }
+    speakingBtn = btn; setSpeakLabel(btn, true);
+    /* The bridge has no "finished" callback, so reset the থামান
+       label after roughly how long the text takes to read aloud.
+       Tapping থামান (or leaving the screen) stops it sooner. */
+    speakTimer = setTimeout(function () {
+      if (speakingBtn === btn) { setSpeakLabel(btn, false); speakingBtn = null; }
+    }, 1200 + clean.length * 115);
+    return;
+  }
+  /* 2) Web: the browser's own Arabic voice. */
   if (!window.speechSynthesis || !window.SpeechSynthesisUtterance) {
-    toast("এই ডিভাইসে উচ্চারণ শোনার সুবিধা নেই — বাংলা উচ্চারণ দেখে পড়ুন");
+    noArabicVoiceToast();
     return;
   }
   function begin() {
     var voice = arabicVoice();
-    if (!voice) {
-      toast("এই ফোনে আরবি কণ্ঠ (Arabic voice) নেই, তাই শোনানো যাচ্ছে না। ফোনের সেটিংসে Text-to-speech-এ আরবি ভাষা যোগ করলে শুনতে পারবেন");
-      return;
-    }
-    var clean = String(text || "").replace(/[۝ۚۖ-ۭ]/g, " ").replace(/\s+/g, " ").trim();
-    if (!clean) return;
+    if (!voice) { noArabicVoiceToast(); return; }
     var u = new SpeechSynthesisUtterance(clean);
     u.voice = voice; u.lang = voice.lang || "ar-SA"; u.rate = 0.8; u.pitch = 1;
     speakingBtn = btn; setSpeakLabel(btn, true);
     u.onend = u.onerror = function () {
       if (speakingBtn === btn) { setSpeakLabel(btn, false); speakingBtn = null; }
     };
-    try { speechSynthesis.speak(u); } catch (e) { stopSpeak(); }
+    try { speechSynthesis.speak(u); } catch (e) { stopSpeak(); noArabicVoiceToast(); }
   }
   if ((speechSynthesis.getVoices() || []).length) { begin(); return; }
   /* voices often load asynchronously on first use */
@@ -3252,8 +3302,23 @@ function shareOrDownloadFile(blob, filename, title) {
 }
 function downloadBackup() {
   var text = JSON.stringify(backupObject(), null, 2);
+  var filename = "tasbih-backup-" + localDay() + ".json";
+  /* APK: a blob download does nothing in the WebView — save through
+     the native bridge when it offers saveTextFile, and only claim
+     success when it confirms. */
+  try {
+    if (window.AndroidBridge &&
+        typeof window.AndroidBridge.saveTextFile === "function") {
+      var ok = false;
+      try { ok = window.AndroidBridge.saveTextFile(text, filename) === true; }
+      catch (e) { ok = false; }
+      toast(ok ? "ব্যাকআপ সেভ হয়েছে — নিরাপদ জায়গায় রেখে দিন"
+        : "ব্যাকআপ সেভ করা যায়নি — আবার চেষ্টা করুন");
+      return;
+    }
+  } catch (e) {}
   var blob = new Blob([text], { type: "application/json" });
-  shareOrDownloadFile(blob, "tasbih-backup-" + localDay() + ".json",
+  shareOrDownloadFile(blob, filename,
     "তসবিহ ব্যাকআপ").then(function () {
     toast("ব্যাকআপ ফাইল তৈরি হয়েছে — নিরাপদ জায়গায় রেখে দিন");
   });
@@ -3412,6 +3477,25 @@ function drawShareCard(t) {
   ctx.fillText("imsopneelakash.github.io/tasbihcount", cx, H - 92);
   return canvas;
 }
+/* Card flow: generate the PNG, then show it in a preview sheet —
+   nothing is claimed saved/downloaded until it actually is. In the
+   APK a blob download silently does nothing in the WebView, so
+   saving/sharing goes through the native bridge
+   (AndroidBridge.saveCardImage / shareCardImage, base64 PNG in,
+   boolean confirmation out). In a browser: download, or
+   navigator.share when the browser can share files. */
+var cardState = null;
+function cardBridge(method) {
+  try {
+    if (window.AndroidBridge && typeof window.AndroidBridge[method] === "function")
+      return window.AndroidBridge;
+  } catch (e) {}
+  return null;
+}
+function inAndroidApp() {
+  try { return !!window.AndroidBridge; } catch (e) { return false; }
+}
+function setCardStatus(msg) { $("cardStatus").textContent = msg || ""; }
 function shareCard() {
   var t = active();
   toast("কার্ড তৈরি হচ্ছে…");
@@ -3423,19 +3507,101 @@ function shareCard() {
       ]).catch(function () {})
     : Promise.resolve();
   fontsReady.then(function () {
-    var canvas = drawShareCard(t);
-    if (canvas.toBlob) {
-      canvas.toBlob(function (blob) {
-        if (!blob) { toast("কার্ড তৈরি করা যায়নি — আবার চেষ্টা করুন"); return; }
-        shareOrDownloadFile(blob, "tasbih-card.png", t.name).then(function (how) {
-          toast(how === "shared" ? "কার্ড শেয়ার করা হয়েছে"
-            : "কার্ড ডাউনলোড হয়েছে — ছবিটি শেয়ার করুন");
-        });
-      }, "image/png");
-    } else {
-      toast("এই ডিভাইসে কার্ড তৈরি করা যাচ্ছে না");
+    var dataUrl = "";
+    try { dataUrl = drawShareCard(t).toDataURL("image/png"); } catch (e) {}
+    if (!dataUrl || dataUrl.indexOf("data:image/png;base64,") !== 0) {
+      toast("কার্ড তৈরি করা যায়নি — আবার চেষ্টা করুন");
+      return;
     }
+    cardState = {
+      base64: dataUrl.slice("data:image/png;base64,".length),
+      filename: "tasbih-card-" + (t.id || "tasbih") + "-" + localDay() + ".png",
+      title: t.name, saved: false
+    };
+    $("cardImg").src = dataUrl;
+    $("cardImg").alt = t.name + " — শেয়ার কার্ড";
+    setCardStatus("");
+    var saveBtn = $("cardSaveBtn");
+    saveBtn.disabled = false;
+    saveBtn.textContent = inAndroidApp() ? "গ্যালারিতে সেভ করুন" : "ডাউনলোড করুন";
+    $("cardSub").textContent = inAndroidApp()
+      ? "কার্ড তৈরি হয়েছে — গ্যালারিতে সেভ করুন অথবা সরাসরি শেয়ার করুন"
+      : "কার্ড তৈরি হয়েছে — ডাউনলোড করুন অথবা সরাসরি শেয়ার করুন";
+    openSheet("sheet-card");
   });
+}
+function cardBlob() {
+  var bin = atob(cardState.base64), bytes = new Uint8Array(bin.length);
+  for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type: "image/png" });
+}
+function saveCard() {
+  if (!cardState || cardState.saved) return;
+  var bridge = cardBridge("saveCardImage");
+  if (bridge) {
+    var ok = false;
+    try { ok = bridge.saveCardImage(cardState.base64, cardState.filename) === true; }
+    catch (e) { ok = false; }
+    if (ok) {
+      cardState.saved = true;
+      var b = $("cardSaveBtn");
+      b.disabled = true; b.textContent = "গ্যালারিতে সেভ হয়েছে ✓";
+      setCardStatus("কার্ডটি গ্যালারিতে সেভ হয়েছে — ফোনের গ্যালারি অ্যাপে ছবিটি পাবেন।");
+      toast("গ্যালারিতে সেভ হয়েছে");
+    } else {
+      setCardStatus("গ্যালারিতে সেভ করা যায়নি। ফোনের সেটিংসে এই অ্যাপের ছবি/মিডিয়া অনুমতি চালু আছে কিনা দেখে আবার চেষ্টা করুন, অথবা “শেয়ার করুন” দিয়ে পাঠিয়ে দিন।");
+      toast("গ্যালারিতে সেভ করা যায়নি");
+    }
+    return;
+  }
+  if (inAndroidApp()) {
+    setCardStatus("অ্যাপের এই সংস্করণে গ্যালারিতে সেভ করার সুবিধা নেই — অ্যাপটি আপডেট করে আবার চেষ্টা করুন।");
+    toast("গ্যালারিতে সেভ করা যাচ্ছে না — অ্যাপ আপডেট করুন");
+    return;
+  }
+  downloadBlob(cardBlob(), cardState.filename);
+  setCardStatus("ডাউনলোড শুরু হয়েছে — ব্রাউজারের ডাউনলোড তালিকায় কার্ডটি দেখুন।");
+}
+function shareCardImage() {
+  if (!cardState) return;
+  var bridge = cardBridge("shareCardImage");
+  if (bridge) {
+    var ok = false;
+    try { ok = bridge.shareCardImage(cardState.base64, cardState.filename) === true; }
+    catch (e) { ok = false; }
+    if (ok) {
+      setCardStatus("শেয়ারের অপশন খুলেছে — যেখানে পাঠাবেন (WhatsApp, Facebook ইত্যাদি) বেছে নিন।");
+    } else {
+      setCardStatus("শেয়ার করা যায়নি। আগে “গ্যালারিতে সেভ করুন” দিয়ে কার্ডটি সেভ করে গ্যালারি থেকে শেয়ার করুন।");
+      toast("শেয়ার করা যায়নি");
+    }
+    return;
+  }
+  if (inAndroidApp()) {
+    setCardStatus("অ্যাপের এই সংস্করণে সরাসরি শেয়ার করার সুবিধা নেই — অ্যাপটি আপডেট করে আবার চেষ্টা করুন।");
+    toast("শেয়ার করা যাচ্ছে না — অ্যাপ আপডেট করুন");
+    return;
+  }
+  var blob = cardBlob();
+  try {
+    var file = new File([blob], cardState.filename, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      navigator.share({ files: [file], title: cardState.title }).then(function () {
+        setCardStatus("কার্ড শেয়ার করা হয়েছে।");
+        toast("কার্ড শেয়ার করা হয়েছে");
+      }).catch(function (err) {
+        if (err && err.name === "AbortError") {
+          setCardStatus("শেয়ার বাতিল হয়েছে — কার্ডটি এখানেই আছে, আবার চেষ্টা করতে পারেন।");
+        } else {
+          downloadBlob(blob, cardState.filename);
+          setCardStatus("শেয়ার করা যায়নি, তাই কার্ডটি ডাউনলোড শুরু হয়েছে — ব্রাউজারের ডাউনলোড তালিকায় দেখুন।");
+        }
+      });
+      return;
+    }
+  } catch (e) {}
+  downloadBlob(blob, cardState.filename);
+  setCardStatus("এই ব্রাউজারে সরাসরি শেয়ার করা যাচ্ছে না — কার্ডটি ডাউনলোড শুরু হয়েছে, ডাউনলোড তালিকা থেকে শেয়ার করুন।");
 }
 
 /* ---------------- upgrade init ---------------- */
@@ -3461,6 +3627,8 @@ function initUpgrades() {
   });
   $("shareBtn").addEventListener("click", function () { shareCard(); });
   $("shareCardBtn").addEventListener("click", function () { shareCard(); });
+  $("cardSaveBtn").addEventListener("click", function () { saveCard(); });
+  $("cardShareBtn").addEventListener("click", function () { shareCardImage(); });
   $("backupDownloadBtn").addEventListener("click", function () { downloadBackup(); });
   $("backupImportBtn").addEventListener("click", function () {
     $("backupFile").value = "";

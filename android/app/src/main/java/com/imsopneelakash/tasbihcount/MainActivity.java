@@ -8,11 +8,21 @@ import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.ContentValues;
 import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
 import android.net.Uri;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import android.content.pm.PackageManager;
+import android.content.ContentValues;
+import android.net.Uri;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
 import android.os.Build;
 import android.os.Bundle;
+import android.speech.tts.TextToSpeech;
 import android.view.KeyEvent;
 import android.view.Window;
 import android.view.WindowManager;
@@ -32,6 +42,8 @@ public class MainActivity extends Activity {
     public static final String PREFS = "tasbih_widget";
     private WebView webView;
     private volatile boolean volumeCountingEnabled = true;
+    private TextToSpeech tts;
+    private volatile boolean ttsReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +65,15 @@ public class MainActivity extends Activity {
         if (!needed.isEmpty()) {
             requestPermissions(needed.toArray(new String[0]), 7);
         }
+
+        tts = new TextToSpeech(this, status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int result = tts.setLanguage(new Locale("ar"));
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                        && result != TextToSpeech.LANG_NOT_SUPPORTED;
+                tts.setSpeechRate(0.75f);
+            }
+        });
 
         webView = new WebView(this);
         webView.setBackgroundColor(0xFF0B0F0C);
@@ -165,6 +186,11 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) {
+            tts.stop();
+            tts.shutdown();
+            tts = null;
+        }
         if (webView != null) {
             webView.destroy();
             webView = null;
@@ -254,6 +280,31 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
+        public boolean speakArabic(String text) {
+            if (tts == null || text == null || text.isEmpty()) {
+                return false;
+            }
+            if (!ttsReady) {
+                // Try again in case Arabic voice data was installed meanwhile.
+                int result = tts.setLanguage(new Locale("ar"));
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA
+                        && result != TextToSpeech.LANG_NOT_SUPPORTED;
+                if (!ttsReady) {
+                    return false;
+                }
+            }
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "tasbih");
+            return true;
+        }
+
+        @JavascriptInterface
+        public void stopSpeaking() {
+            if (tts != null) {
+                tts.stop();
+            }
+        }
+
+        @JavascriptInterface
         public void setVolumeCountingEnabled(boolean enabled) {
             volumeCountingEnabled = enabled;
         }
@@ -263,6 +314,161 @@ public class MainActivity extends Activity {
             scheduleReminder(MainActivity.this, hour, minute,
                     title == null ? "জিকিরের সময়" : title,
                     body == null ? "আজকের জিকির সম্পূর্ণ করুন" : body);
+        }
+
+
+        @JavascriptInterface
+        public boolean saveCardImage(String base64Png, String filename) {
+            try {
+                byte[] bytes = Base64.decode(base64Png, Base64.DEFAULT);
+                String name = (filename == null || filename.isEmpty())
+                        ? "tasbih-card.png" : filename;
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                            Environment.DIRECTORY_PICTURES + "/Tasbih");
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                }
+                Uri uri = getContentResolver().insert(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) return false;
+                    out.write(bytes);
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.clear();
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean shareCardImage(String base64Png, String filename) {
+            try {
+                byte[] bytes = Base64.decode(base64Png, Base64.DEFAULT);
+                String name = (filename == null || filename.isEmpty())
+                        ? "tasbih-card.png" : filename;
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                            Environment.DIRECTORY_PICTURES + "/Tasbih");
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                }
+                Uri uri = getContentResolver().insert(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return false;
+                try (java.io.OutputStream out = getContentResolver().openOutputStream(uri)) {
+                    if (out == null) return false;
+                    out.write(bytes);
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.clear();
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                }
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("image/png");
+                share.putExtra(Intent.EXTRA_STREAM, uri);
+                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                runOnUiThread(() -> startActivity(
+                        Intent.createChooser(share, "কার্ড শেয়ার করুন")));
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean saveCardImage(String base64Png, String filename) {
+            return saveImageToGallery(base64Png, filename) != null;
+        }
+
+        @JavascriptInterface
+        public boolean shareCardImage(String base64Png, String filename) {
+            Uri uri = saveImageToGallery(base64Png, filename);
+            if (uri == null) {
+                return false;
+            }
+            runOnUiThread(() -> {
+                Intent share = new Intent(Intent.ACTION_SEND);
+                share.setType("image/png");
+                share.putExtra(Intent.EXTRA_STREAM, uri);
+                share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(share, "কার্ড শেয়ার করুন"));
+            });
+            return true;
+        }
+
+        @JavascriptInterface
+        public boolean saveTextFile(String content, String filename) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, filename);
+                    values.put(MediaStore.Downloads.MIME_TYPE, "application/json");
+                    values.put(MediaStore.Downloads.RELATIVE_PATH,
+                            Environment.DIRECTORY_DOWNLOADS + "/Tasbih");
+                    Uri uri = getContentResolver().insert(
+                            MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) return false;
+                    try (java.io.OutputStream out =
+                                 getContentResolver().openOutputStream(uri)) {
+                        out.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                    return true;
+                }
+                java.io.File dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                java.io.File file = new java.io.File(dir, filename);
+                try (java.io.FileOutputStream out = new java.io.FileOutputStream(file)) {
+                    out.write(content.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
+
+        private Uri saveImageToGallery(String base64Png, String filename) {
+            try {
+                String data = base64Png;
+                int comma = data.indexOf(',');
+                if (data.startsWith("data:") && comma >= 0) {
+                    data = data.substring(comma + 1);
+                }
+                byte[] bytes = Base64.decode(data, Base64.DEFAULT);
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, filename);
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.put(MediaStore.Images.Media.RELATIVE_PATH,
+                            Environment.DIRECTORY_PICTURES + "/Tasbih");
+                    values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                }
+                Uri uri = getContentResolver().insert(
+                        MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (uri == null) return null;
+                try (java.io.OutputStream out =
+                             getContentResolver().openOutputStream(uri)) {
+                    out.write(bytes);
+                }
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    values.clear();
+                    values.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(uri, values, null, null);
+                }
+                return uri;
+            } catch (Exception e) {
+                return null;
+            }
         }
 
         @JavascriptInterface
