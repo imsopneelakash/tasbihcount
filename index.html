@@ -77,7 +77,7 @@
   #adminBadge { display: none; font-size: .72rem; background: #e8b64c; color: #2a1c05;
     padding: 2px 8px; border-radius: 999px; font-weight: 700; }
 
-  main { position: relative; z-index: 4; text-align: center; padding: 2vh 66px 0 18px; }
+  main { position: relative; z-index: 4; text-align: center; padding: .6vh 66px 0 18px; }
   #arabic { font-family: "Amiri", serif; font-weight: 700; direction: rtl;
     font-size: clamp(2.6rem, 11vw, 4.2rem); line-height: 1.5; margin: 0;
     color: #f6c86b; text-shadow: 0 0 26px #e8a63c66, 0 2px 0 #7c540c; }
@@ -229,6 +229,41 @@
     .bokeh, .flame { animation: none; }
     .bead, #walker, .sheet { transition: none; }
   }
+  #pillbar { position: relative; z-index: 5; display: flex; gap: 8px; justify-content: center;
+    flex-wrap: wrap; padding: 6px 10px 0; }
+  .pill { border: 1px solid #e8b64c55; background: #00000055; color: #ffe9c4; border-radius: 999px;
+    padding: 7px 10px; font-size: .84rem; white-space: nowrap; min-height: 38px; backdrop-filter: blur(4px); }
+  .pill:active { background: #ffffff22; }
+  #routineBar { display: none; position: relative; z-index: 6; margin: 8px auto 0; max-width: 430px;
+    background: #2a1c05cc; border: 1px solid #e8b64c66; border-radius: 16px; padding: 8px 12px;
+    align-items: center; gap: 8px; backdrop-filter: blur(6px); }
+  #routineBar.show { display: flex; }
+  #routineBar .rstep { flex: 1; text-align: left; color: #ffe9c4; font-size: .92rem; font-weight: 600; }
+  .prow { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px;
+    border: 1px solid #ffffff1a; border-radius: 14px; margin-bottom: 8px; background: #ffffff0d;
+    color: #e8d5b5; font-size: 1.05rem; }
+  .prow .pt { font-weight: 700; color: #fff3da; font-variant-numeric: tabular-nums; }
+  .prow.next { border-color: #e8b64c; background: #e8b64c22; color: #ffe9c4; }
+  .prow .tag { font-size: .75rem; background: #e8b64c; color: #2a1c05; border-radius: 999px;
+    padding: 1px 8px; font-weight: 700; margin-left: 8px; }
+  #prayerCountdown { text-align: center; font-size: 1.15rem; font-weight: 700; color: #f6c86b; margin: 12px 0; }
+  .statgrid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin: 12px 0; }
+  .stat { background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 14px; padding: 10px 6px; text-align: center; }
+  .stat .v { font-size: 1.5rem; font-weight: 700; color: #f6c86b; line-height: 1.2; }
+  .stat .k { font-size: .8rem; color: #c9ab7c; }
+  .chart { display: flex; align-items: flex-end; gap: 8px; height: 130px; margin: 14px 0 4px; }
+  .chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%;
+    justify-content: flex-end; }
+  .chart .bar { width: 100%; max-width: 38px; border-radius: 8px 8px 3px 3px;
+    background: linear-gradient(180deg, #f6c86b, #c07f3e); min-height: 3px; }
+  .chart .bar.today { background: linear-gradient(180deg, #ffe9a8, #e8a63c); }
+  .chart .cv { font-size: .75rem; color: #e8d5b5; }
+  .chart .cl { font-size: .78rem; color: #b99c6e; }
+  .goalwrap { display: flex; gap: 16px; align-items: center; background: #ffffff0d;
+    border: 1px solid #ffffff1a; border-radius: 16px; padding: 14px; }
+  .goalwrap .grow { flex: 1; }
+  select.inp { width: auto; }
+  input[type="time"].inp { width: auto; }
   #widget { display: none; }
   html[data-hatch-view="widget"] body { background: transparent; padding: 0; }
   html[data-hatch-view="widget"] #stage, html[data-hatch-view="widget"] .sheet,
@@ -269,6 +304,17 @@
     </button>
   </header>
 
+  <nav id="pillbar" aria-label="নামাজ, আজকার ও অগ্রগতি">
+    <button class="pill" id="prayerPill">নামাজের সময়</button>
+    <button class="pill" id="adhkarPill">আজকার ও রুটিন</button>
+    <button class="pill" id="progressPill">আমার অগ্রগতি</button>
+  </nav>
+  <div id="routineBar">
+    <span class="rstep" id="routineStep"></span>
+    <button class="mini-btn" id="routinePrev">আগের</button>
+    <button class="mini-btn" id="routineSkip">বাদ দিন</button>
+    <button class="mini-btn danger" id="routineExit">বের হোন</button>
+  </div>
   <div id="serverNote">GitHub তালিকা লোড হয়নি — অফলাইন তালিকা চলছে</div>
   <main>
     <p id="arabic"></p>
@@ -359,6 +405,13 @@
       <button data-v="bn">বাংলা ১২৩</button><button data-v="en">English 123</button>
     </div>
   </div>
+
+  <div class="set-row">
+    <div><div class="lbl">ভলিউম বাটনে গণনা</div><div class="hint">APK-তে ফোনের ভলিউম বাটন চেপে স্ক্রিন না দেখেই গুনুন</div></div>
+    <label class="switch"><input type="checkbox" id="optVolume"><span class="track"></span></label>
+  </div>
+  <button class="btn btn-ghost wide-btn" id="setPrayerBtn">নামাজের সময় ও রিমাইন্ডার সেটিংস</button>
+  <div class="note">নামাজের সময়ের হিসাব পদ্ধতি: <b>করাচি পদ্ধতি</b> (University of Islamic Sciences, Karachi), আসর <b>হানাফি</b> নিয়মে — Aladhan থেকে আসে। শহর বদলাতে “নামাজের সময়” অংশে যান।</div>
 
   <h2 style="margin-top:22px">সুপার এডমিন</h2>
   <p class="sub" id="adminSub"></p>
@@ -472,6 +525,73 @@
   </div>
 </section>
 
+<!-- Prayer times -->
+<section class="sheet" id="sheet-prayer" aria-label="নামাজের সময়">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>নামাজের সময়</h2>
+  <p class="sub" id="prayerDateLine"></p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <select class="inp" id="citySelect" aria-label="শহর বেছে নিন"></select>
+    <button class="mini-btn" id="geoBtn">আমার লোকেশন</button>
+  </div>
+  <div id="prayerCountdown"></div>
+  <div id="prayerList"></div>
+  <p class="err" id="prayerNote"></p>
+  <h2 style="margin-top:20px">রিমাইন্ডার</h2>
+  <p class="sub">প্রতিদিনের জিকিরের রিমাইন্ডার ও নামাজের আগের সতর্কবার্তা</p>
+  <div class="set-row">
+    <div><div class="lbl">প্রতিদিনের জিকির রিমাইন্ডার</div><div class="hint">নির্দিষ্ট সময়ে মনে করিয়ে দেবে</div></div>
+    <input class="inp" type="time" id="remTime" value="05:30">
+    <label class="switch"><input type="checkbox" id="remDaily"><span class="track"></span></label>
+  </div>
+  <div class="set-row">
+    <div><div class="lbl">নামাজের আগে রিমাইন্ডার</div><div class="hint">ওয়াক্তের কত মিনিট আগে জানাবে</div></div>
+    <select class="inp" id="remPrayerMin">
+      <option value="5">৫ মিনিট</option><option value="10">১০ মিনিট</option>
+      <option value="15">১৫ মিনিট</option><option value="30">৩০ মিনিট</option>
+    </select>
+    <label class="switch"><input type="checkbox" id="remPrayer"><span class="track"></span></label>
+  </div>
+  <p class="err" id="remNote"></p>
+  <div class="note">হিসাব পদ্ধতি: করাচি পদ্ধতি, আসর হানাফি নিয়মে (Aladhan)। রিমাইন্ডার APK-তে ফোনের নোটিফিকেশন হিসেবে আসবে; ব্রাউজারে অ্যাপ খোলা থাকলে বা নোটিফিকেশনের অনুমতি দিলে জানাবে। অনুমতি বন্ধ থাকলে ব্রাউজারের সেটিংস থেকে এই সাইটের নোটিফিকেশন চালু করুন।</div>
+</section>
+
+<!-- Adhkar -->
+<section class="sheet" id="sheet-adhkar" aria-label="আজকার ও রুটিন">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>আজকার ও রুটিন</h2>
+  <p class="sub">হিসনুল মুসলিমের সকাল-সন্ধ্যার আজকার ও নামাজের পরের জিকির — একের পর এক ধাপে ধাপে, টার্গেট পূর্ণ হলে নিজে নিজে পরের ধাপে যাবে। গণনা আজকের মোট হিসাবেও যোগ হবে।</p>
+  <div id="adhkarList"></div>
+</section>
+
+<!-- Routine done -->
+<section class="sheet" id="sheet-routine-done" aria-label="রুটিন সম্পূর্ণ">
+  <div class="grab"></div>
+  <h2>আলহামদুলিল্লাহ!</h2>
+  <p class="sub" id="routineDoneText" style="font-size:1rem;color:#e8d5b5"></p>
+  <div class="note" id="routineDua" style="font-size:1rem"></div>
+  <div class="form-actions">
+    <button class="btn btn-ghost" data-close>বন্ধ করুন</button>
+    <button class="btn btn-gold" id="routineAgain">আবার করুন</button>
+  </div>
+</section>
+
+<!-- Progress -->
+<section class="sheet" id="sheet-progress" aria-label="আমার অগ্রগতি">
+  <div class="grab"></div>
+  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <h2>আমার অগ্রগতি</h2>
+  <p class="sub">Streak, প্রতিদিনের লক্ষ্য ও সাপ্তাহিক হিসাব</p>
+  <div id="progressBody"></div>
+  <label class="f">প্রতিদিনের লক্ষ্য (বার)</label>
+  <div style="display:flex;gap:8px">
+    <input class="inp" id="goalInput" type="number" inputmode="numeric" min="1" max="100000" style="flex:1">
+    <button class="btn btn-gold" id="goalSave">সেভ করুন</button>
+  </div>
+</section>
+
 <div id="toast"></div>
 
 <script>
@@ -517,7 +637,9 @@ function localDay() {
 }
 function defaultState() {
   return { progress: {}, history: {},
-    settings: { vibration: true, sound: false, numerals: "bn" },
+    settings: { vibration: true, sound: false, numerals: "bn", volumeCount: true,
+      dailyGoal: 1000, city: "Dhaka", coords: null,
+      reminder: { daily: false, time: "05:30", prayer: false, prayerMinutes: 10 } },
     selectedId: PRESETS[0].id };
 }
 var state;
@@ -529,6 +651,9 @@ try {
     state.progress = parsed.progress || {};
     state.history = parsed.history || {};
     state.settings = Object.assign(state.settings, parsed.settings || {});
+    state.settings.reminder = Object.assign(
+      { daily: false, time: "05:30", prayer: false, prayerMinutes: 10 },
+      (parsed.settings && parsed.settings.reminder) || {});
     if (parsed.selectedId) state.selectedId = parsed.selectedId;
   }
 } catch (e) { state = defaultState(); }
@@ -716,7 +841,9 @@ function bnDate(day) {
   var p = day.split("-").map(Number);
   return num(p[2]) + " " + BN_MONTHS[p[1] - 1] + " " + num(p[0]);
 }
+var routineState = null;
 function active() {
+  if (routineState) return routineState.steps[routineState.index];
   return tasbihs.find(function (t) { return t.id === state.selectedId; }) || tasbihs[0];
 }
 function prog(id) {
@@ -799,6 +926,8 @@ function render() {
   $("adminBadge").style.display = admin ? "inline-block" : "none";
   $("serverNote").style.display = (githubChecked && !githubOnline) ? "block" : "none";
   $("arabic").textContent = t.arabic;
+  $("arabic").style.fontSize = t.arabic.length > 130 ? "1.45rem"
+    : t.arabic.length > 60 ? "2rem" : "";
   $("tName").textContent = t.name;
   $("tMeaning").textContent = t.meaning || "";
   $("tMotivation").textContent = t.motivation || "";
@@ -815,20 +944,25 @@ function render() {
     var idx = tasbihs.findIndex(function (x) { return x.id === t.id; });
     var next = tasbihs[(idx + 1) % tasbihs.length];
     $("completeText").textContent = "আলহামদুলিল্লাহ! " + t.name + " " + num(t.target) + " বার পূর্ণ হয়েছে।";
-    $("nextBtn").textContent = "পরের তসবিহ: " + next.name;
-    $("nextBtn").style.display = tasbihs.length > 1 ? "" : "none";
+    $("nextBtn").textContent = routineState
+      ? (routineState.index >= routineState.steps.length - 1 ? "শেষ করুন" : "পরের ধাপ")
+      : "পরের তসবিহ: " + next.name;
+    $("nextBtn").style.display = (routineState || tasbihs.length > 1) ? "" : "none";
   }
   $("walker").style.left = (6 + ratio * 88) + "%";
   var tr = todayRec();
-  $("todayLine").textContent = "আজকের মোট জিকির: " + num(tr.total) +
+  $("todayLine").textContent = "আজকের মোট জিকির: " + num(tr.total) + " / লক্ষ্য " +
+    num(state.settings.dailyGoal || 1000) + "  •  Streak: " + num(currentStreak()) + " দিন" +
     (tr.rounds ? "  •  রাউন্ড: " + num(tr.rounds) : "");
   renderBeads(p.count, material);
   $("wArabic").textContent = t.arabic;
   $("wName").textContent = t.name;
   $("wCount").textContent = num(p.count) + " / " + num(t.target);
-  $("wToday").textContent = "আজকের মোট: " + num(tr.total);
+  $("wToday").textContent = "আজকের মোট: " + num(tr.total) + "  •  Streak: " + num(currentStreak()) + " দিন";
   $("stage").setAttribute("aria-label",
     "গুনুন — " + t.name + ", বর্তমান " + num(p.count) + " / " + num(t.target));
+  updateRoutineBar();
+  syncBridge();
 }
 
 /* ---------------- counting ---------------- */
@@ -853,6 +987,7 @@ function tap() {
   var t = active(), p = prog(t.id);
   if (p.count >= t.target) return;
   p.count++;
+  if (routineState) routineState.counted++;
   var tr = todayRec();
   tr.total++; tr.per[t.id] = (tr.per[t.id] || 0) + 1;
   var done = p.count >= t.target;
@@ -862,7 +997,11 @@ function tap() {
   var w = $("walker"); w.classList.remove("walking"); void w.offsetWidth; w.classList.add("walking");
   vibrate(done ? [60, 60, 120] : 18);
   clickSound(done);
-  if (done) toast("আলহামদুলিল্লাহ! টার্গেট পূর্ণ হয়েছে");
+  if (done && routineState) {
+    toast("আলহামদুলিল্লাহ! পরের ধাপে যাচ্ছি…");
+    clearTimeout(routineState.timer);
+    routineState.timer = setTimeout(function () { advanceRoutine(); }, 1100);
+  } else if (done) toast("আলহামদুলিল্লাহ! টার্গেট পূর্ণ হয়েছে");
 }
 $("stage").addEventListener("click", function (e) {
   if (e.target.closest("button, .sheet, #complete")) return;
@@ -877,6 +1016,7 @@ $("undoBtn").addEventListener("click", function () {
   var tr = todayRec();
   if (p.count >= t.target && p.rounds > 0) { p.rounds--; if (tr.rounds > 0) tr.rounds--; }
   p.count--;
+  if (routineState && routineState.counted > 0) routineState.counted--;
   if (tr.total > 0) tr.total--;
   if (tr.per[t.id] > 0) tr.per[t.id]--;
   save(); render(); vibrate(12);
@@ -885,6 +1025,7 @@ $("againBtn").addEventListener("click", function () {
   prog(active().id).count = 0; save(); render();
 });
 $("nextBtn").addEventListener("click", function () {
+  if (routineState) { advanceRoutine(); return; }
   var t = active();
   prog(t.id).count = 0;
   var idx = tasbihs.findIndex(function (x) { return x.id === t.id; });
@@ -949,7 +1090,7 @@ function renderLibrary() {
   }).join("");
   $("libList").querySelectorAll("[data-select]").forEach(function (b) {
     b.addEventListener("click", function () {
-      state.selectedId = b.dataset.select; save(); render(); closeSheets();
+      exitRoutine(true); state.selectedId = b.dataset.select; save(); render(); closeSheets();
     });
   });
   $("libList").querySelectorAll("[data-edit]").forEach(function (b) {
@@ -983,6 +1124,7 @@ $("libRefreshBtn").addEventListener("click", function () {
 /* ---------------- settings & admin ---------------- */
 function renderSettings() {
   $("optVib").checked = !!state.settings.vibration;
+  $("optVolume").checked = state.settings.volumeCount !== false;
   $("optSound").checked = !!state.settings.sound;
   $("optNumerals").querySelectorAll("button").forEach(function (b) {
     b.classList.toggle("on", b.dataset.v === state.settings.numerals);
@@ -1669,8 +1811,543 @@ $("exportGithub").addEventListener("click", function () {
   window.open(repoUrl() + "/edit/" + GITHUB_BRANCH + "/data/tasbih.json", "_blank", "noopener");
 });
 
+
+/* ---------------- streak / goal / progress ---------------- */
+function dayOffset(day, delta) {
+  var p = day.split("-").map(Number);
+  var d = new Date(p[0], p[1] - 1, p[2] + delta);
+  var pad = function (v) { return String(v).padStart(2, "0"); };
+  return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+}
+function dayTotal(day) { var h = state.history[day]; return h ? (h.total || 0) : 0; }
+function currentStreak() {
+  var day = localDay();
+  if (dayTotal(day) <= 0) day = dayOffset(day, -1); /* আজ এখনো না হলেও streak ভাঙে না */
+  var n = 0;
+  while (dayTotal(day) > 0) { n++; day = dayOffset(day, -1); }
+  return n;
+}
+function bestStreak() {
+  var days = Object.keys(state.history).filter(function (d) { return dayTotal(d) > 0; }).sort();
+  var best = 0, run = 0, prev = null;
+  days.forEach(function (d) {
+    run = (prev && dayOffset(prev, 1) === d) ? run + 1 : 1;
+    if (run > best) best = run;
+    prev = d;
+  });
+  return Math.max(best, currentStreak());
+}
+var BN_WEEKDAY = ["রবি", "সোম", "মঙ্গল", "বুধ", "বৃহঃ", "শুক্র", "শনি"];
+function renderProgress() {
+  var today = localDay(), tr = todayRec();
+  var goal = Math.max(1, state.settings.dailyGoal || 1000);
+  var pct = Math.min(1, tr.total / goal);
+  var circ = 2 * Math.PI * 34;
+  var monthPrefix = today.slice(0, 7), monthTotal = 0;
+  Object.keys(state.history).forEach(function (d) {
+    if (d.slice(0, 7) === monthPrefix) monthTotal += dayTotal(d);
+  });
+  var last7 = [];
+  for (var i = 6; i >= 0; i--) {
+    var d = dayOffset(today, -i), pp = d.split("-").map(Number);
+    last7.push({ day: d, total: dayTotal(d),
+      label: BN_WEEKDAY[new Date(pp[0], pp[1] - 1, pp[2]).getDay()] });
+  }
+  var maxV = Math.max.apply(null, last7.map(function (x) { return x.total; }).concat([1]));
+  var breakdown = tasbihs.map(function (t) {
+    return { name: t.name, n: tr.per[t.id] || 0 };
+  }).filter(function (x) { return x.n > 0; });
+  var routineToday = Object.keys(tr.per).filter(function (k) {
+    return k.indexOf("routine:") === 0;
+  }).reduce(function (a, k) { return a + (tr.per[k] || 0); }, 0);
+  if (routineToday > 0) breakdown.push({ name: "আজকার রুটিন", n: routineToday });
+  breakdown.sort(function (a, b) { return b.n - a.n; });
+  $("progressBody").innerHTML =
+    '<div class="goalwrap">' +
+      '<svg width="84" height="84" viewBox="0 0 84 84" aria-hidden="true">' +
+      '<circle cx="42" cy="42" r="34" fill="none" stroke="#ffffff1f" stroke-width="8"/>' +
+      '<circle cx="42" cy="42" r="34" fill="none" stroke="#e8b64c" stroke-width="8" ' +
+      'stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" ' +
+      'stroke-dashoffset="' + (circ * (1 - pct)).toFixed(1) + '" transform="rotate(-90 42 42)"/>' +
+      '<text x="42" y="47" text-anchor="middle" fill="#ffe9c4" font-size="16" font-weight="700">' +
+      num(Math.round(pct * 100)) + '%</text></svg>' +
+      '<div class="grow"><div style="font-size:1.15rem;font-weight:700;color:#ffe9c4">আজ ' +
+      num(tr.total) + ' / ' + num(goal) + ' বার</div>' +
+      '<div style="color:#c9ab7c">' + (tr.total >= goal
+        ? 'আলহামদুলিল্লাহ! আজকের লক্ষ্য পূর্ণ হয়েছে।'
+        : 'লক্ষ্য পূরণে আর ' + num(goal - tr.total) + ' বার বাকি।') + '</div></div></div>' +
+    '<div class="statgrid">' +
+      '<div class="stat"><div class="v">' + num(currentStreak()) + '</div><div class="k">দিনের Streak</div></div>' +
+      '<div class="stat"><div class="v">' + num(bestStreak()) + '</div><div class="k">সেরা Streak</div></div>' +
+      '<div class="stat"><div class="v">' + num(monthTotal) + '</div><div class="k">এই মাসে মোট</div></div>' +
+    '</div>' +
+    '<h2 style="font-size:1.1rem;margin-top:16px">শেষ ৭ দিন</h2>' +
+    '<div class="chart">' + last7.map(function (x) {
+      return '<div class="col"><div class="cv">' + num(x.total) + '</div>' +
+        '<div class="bar' + (x.day === today ? ' today' : '') + '" style="height:' +
+        Math.max(3, Math.round(x.total / maxV * 78)) + 'px"></div>' +
+        '<div class="cl">' + x.label + '</div></div>';
+    }).join("") + '</div>' +
+    '<h2 style="font-size:1.1rem;margin-top:16px">আজ কোন তসবিহ কতবার</h2>' +
+    (breakdown.length ? breakdown.map(function (x) {
+      return '<div class="hist-row"><span>' + esc(x.name) + '</span><span>' + num(x.n) + ' বার</span></div>';
+    }).join("") : '<p class="sub">আজ এখনো গণনা হয়নি।</p>');
+  if (document.activeElement !== $("goalInput")) $("goalInput").value = goal;
+}
+
+/* ---------------- Android bridge + volume buttons ----------------
+   Bridge signatures (Android wrapper):
+   AndroidBridge.scheduleDailyReminder(hour, minute, title, body)
+   AndroidBridge.cancelDailyReminder()
+   AndroidBridge.setTodayTotal(todayTotal, streakDays, currentTasbihName)
+   Wrapper -> page: dispatch window event "tasbih-volume-count" on volume press. */
+var lastBridgeKey = "";
+function syncBridge() {
+  try {
+    if (!window.AndroidBridge || !window.AndroidBridge.setTodayTotal) return;
+    var total = todayRec().total, streak = currentStreak(), name = active().name;
+    var key = total + "|" + streak + "|" + name;
+    if (key === lastBridgeKey) return;
+    lastBridgeKey = key;
+    window.AndroidBridge.setTodayTotal(total, streak, name);
+  } catch (e) {}
+}
+function volumeCount() {
+  if (state.settings.volumeCount === false || openSheetId) return;
+  tap();
+}
+
+/* ---------------- prayer times + hijri + reminders ---------------- */
+var CITIES = [
+  { en: "Dhaka", bn: "ঢাকা" }, { en: "Chittagong", bn: "চট্টগ্রাম" },
+  { en: "Khulna", bn: "খুলনা" }, { en: "Rajshahi", bn: "রাজশাহী" },
+  { en: "Sylhet", bn: "সিলেট" }, { en: "Barisal", bn: "বরিশাল" },
+  { en: "Rangpur", bn: "রংপুর" }, { en: "Mymensingh", bn: "ময়মনসিংহ" },
+  { en: "Comilla", bn: "কুমিল্লা" }, { en: "Narayanganj", bn: "নারায়ণগঞ্জ" }
+];
+var PRAYERS = [
+  { key: "Fajr", bn: "ফজর" }, { key: "Sunrise", bn: "সূর্যোদয়" },
+  { key: "Dhuhr", bn: "যোহর" }, { key: "Asr", bn: "আসর" },
+  { key: "Maghrib", bn: "মাগরিব" }, { key: "Isha", bn: "এশা" }
+];
+var HIJRI_MONTHS = ["মহররম", "সফর", "রবিউল আউয়াল", "রবিউস সানি", "জমাদিউল আউয়াল",
+  "জমাদিউস সানি", "রজব", "শাবান", "রমজান", "শাওয়াল", "জিলকদ", "জিলহজ"];
+var PRAYER_CACHE_KEY = "tasbih-prayer-cache-v1";
+var prayerData = null;      /* {day, label, timings, hijri} */
+var prayerFromCache = false;
+function prayerPlaceKey() {
+  return state.settings.city === "__loc" && state.settings.coords
+    ? "loc:" + state.settings.coords.lat.toFixed(2) + "," + state.settings.coords.lon.toFixed(2)
+    : "city:" + (state.settings.city || "Dhaka");
+}
+function prayerPlaceLabel() {
+  if (state.settings.city === "__loc") return "আমার লোকেশন";
+  var c = CITIES.find(function (x) { return x.en === state.settings.city; });
+  return c ? c.bn : "ঢাকা";
+}
+function loadPrayerCache() {
+  try {
+    var raw = localStorage.getItem(PRAYER_CACHE_KEY);
+    if (!raw) return;
+    var c = JSON.parse(raw);
+    if (c && c.timings && c.placeKey === prayerPlaceKey()) {
+      prayerData = c; prayerFromCache = true;
+    }
+  } catch (e) {}
+}
+function fetchPrayer() {
+  var url;
+  if (state.settings.city === "__loc" && state.settings.coords) {
+    var d = new Date(), pad = function (v) { return String(v).padStart(2, "0"); };
+    url = "https://api.aladhan.com/v1/timings/" + pad(d.getDate()) + "-" +
+      pad(d.getMonth() + 1) + "-" + d.getFullYear() + "?latitude=" +
+      state.settings.coords.lat + "&longitude=" + state.settings.coords.lon +
+      "&method=1&school=1";
+  } else {
+    url = "https://api.aladhan.com/v1/timingsByCity?city=" +
+      encodeURIComponent(state.settings.city || "Dhaka") +
+      "&country=Bangladesh&method=1&school=1";
+  }
+  return fetch(url).then(function (res) {
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    return res.json();
+  }).then(function (json) {
+    var data = json && json.data;
+    if (!data || !data.timings) throw new Error("no timings");
+    prayerData = { day: localDay(), placeKey: prayerPlaceKey(),
+      label: prayerPlaceLabel(), timings: data.timings,
+      hijri: (data.date && data.date.hijri) || null };
+    prayerFromCache = false;
+    try { localStorage.setItem(PRAYER_CACHE_KEY, JSON.stringify(prayerData)); } catch (e) {}
+  }).catch(function () { /* অফলাইন: ক্যাশ থাকলে সেটাই চলবে */ })
+    .then(function () { renderPrayer(); });
+}
+function parseHM(v) {
+  var m = String(v || "").match(/(\d{1,2}):(\d{2})/);
+  return m ? { h: Number(m[1]), m: Number(m[2]) } : null;
+}
+function fmt12(v) {
+  var t = parseHM(v);
+  if (!t) return "—";
+  var suffix = t.h < 12 ? "সকাল" : t.h < 17 ? "দুপুর" : t.h < 19 ? "বিকাল" : "রাত";
+  if (t.h >= 5 && t.h < 12) suffix = "সকাল";
+  var h12 = t.h % 12; if (h12 === 0) h12 = 12;
+  return num(h12) + ":" + num(String(t.m).padStart(2, "0")) + " " + suffix;
+}
+function nextPrayer() {
+  if (!prayerData) return null;
+  var now = new Date();
+  for (var i = 0; i < PRAYERS.length; i++) {
+    var t = parseHM(prayerData.timings[PRAYERS[i].key]);
+    if (!t) continue;
+    var at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), t.h, t.m);
+    if (at > now) return { prayer: PRAYERS[i], at: at, index: i };
+  }
+  var f = parseHM(prayerData.timings.Fajr);
+  if (!f) return null;
+  return { prayer: PRAYERS[0], index: 0,
+    at: new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, f.h, f.m) };
+}
+function countdownText() {
+  var np = nextPrayer();
+  if (!np) return "";
+  var sec = Math.max(0, Math.floor((np.at - new Date()) / 1000));
+  var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60), s2 = sec % 60;
+  var pad = function (v) { return String(v).padStart(2, "0"); };
+  return np.prayer.bn + " " + fmt12(prayerData.timings[np.prayer.key]) +
+    " — বাকি " + num(pad(h)) + ":" + num(pad(m)) + ":" + num(pad(s2));
+}
+function renderPrayer() {
+  var sel = $("citySelect");
+  if (sel && !sel.options.length) {
+    sel.innerHTML = CITIES.map(function (c) {
+      return '<option value="' + c.en + '">' + c.bn + '</option>';
+    }).join("") + '<option value="__loc">আমার লোকেশন</option>';
+  }
+  if (sel) sel.value = state.settings.city || "Dhaka";
+  var rem = state.settings.reminder;
+  $("remDaily").checked = !!rem.daily;
+  $("remTime").value = rem.time || "05:30";
+  $("remPrayer").checked = !!rem.prayer;
+  $("remPrayerMin").value = String(rem.prayerMinutes || 10);
+  if (!prayerData) {
+    $("prayerDateLine").textContent = prayerPlaceLabel();
+    $("prayerCountdown").textContent = "";
+    $("prayerList").innerHTML = '<p class="sub">নামাজের সময় আনা হচ্ছে… ইন্টারনেট না থাকলে পরে আবার চেষ্টা করুন।</p>';
+    $("prayerNote").textContent = "";
+    updatePrayerPill();
+    return;
+  }
+  var hijri = prayerData.hijri;
+  var hijriText = hijri && hijri.month
+    ? num(parseInt(hijri.day, 10) || hijri.day) + " " +
+      (HIJRI_MONTHS[(hijri.month.number || 1) - 1] || hijri.month.en) + " " +
+      num(hijri.year) + " হিজরি"
+    : "";
+  $("prayerDateLine").textContent = prayerData.label + "  •  " +
+    bnDate(prayerData.day || localDay()) + (hijriText ? "  •  " + hijriText : "");
+  var np = nextPrayer();
+  $("prayerList").innerHTML = PRAYERS.map(function (pr, i) {
+    var isNext = np && np.index === i;
+    return '<div class="prow' + (isNext ? " next" : "") + '"><span>' + pr.bn +
+      (isNext ? '<span class="tag">পরের ওয়াক্ত</span>' : "") +
+      '</span><span class="pt">' + fmt12(prayerData.timings[pr.key]) + "</span></div>";
+  }).join("");
+  $("prayerCountdown").textContent = countdownText();
+  $("prayerNote").textContent = (prayerFromCache || prayerData.day !== localDay())
+    ? "অফলাইন — " + bnDate(prayerData.day || localDay()) + "-এর সেভ করা সময় দেখানো হচ্ছে। ইন্টারনেট পেলে নিজে নিজে আপডেট হবে।"
+    : "";
+  updatePrayerPill();
+}
+function updatePrayerPill() {
+  var pill = $("prayerPill");
+  if (!pill) return;
+  var np = nextPrayer();
+  pill.textContent = np
+    ? np.prayer.bn + " " + fmt12(prayerData.timings[np.prayer.key]).split(" ")[0]
+    : "নামাজের সময়";
+}
+function notifyUser(title, body) {
+  try {
+    if (window.Notification && Notification.permission === "granted") {
+      new Notification(title, { body: body });
+      return;
+    }
+  } catch (e) {}
+  toast(title + " — " + body);
+}
+function bridgeDailyReminder() {
+  try {
+    if (!window.AndroidBridge) return;
+    var rem = state.settings.reminder;
+    if (rem.daily && window.AndroidBridge.scheduleDailyReminder) {
+      var t = parseHM(rem.time) || { h: 5, m: 30 };
+      window.AndroidBridge.scheduleDailyReminder(t.h, t.m,
+        "জিকিরের সময় হয়েছে", "আজকের তসবিহ পড়ে নিন — আল্লাহর স্মরণেই হৃদয় প্রশান্ত হয়।");
+    } else if (!rem.daily && window.AndroidBridge.cancelDailyReminder) {
+      window.AndroidBridge.cancelDailyReminder();
+    }
+  } catch (e) {}
+}
+var firedReminders = {};
+function checkReminders() {
+  var now = new Date();
+  var pad = function (v) { return String(v).padStart(2, "0"); };
+  var hm = pad(now.getHours()) + ":" + pad(now.getMinutes());
+  var rem = state.settings.reminder;
+  if (rem.daily && rem.time === hm && !firedReminders["daily" + localDay()]) {
+    firedReminders["daily" + localDay()] = true;
+    notifyUser("জিকিরের সময় হয়েছে", "আজকের তসবিহ পড়ে নিন।");
+  }
+  if (rem.prayer && prayerData) {
+    PRAYERS.forEach(function (pr) {
+      if (pr.key === "Sunrise") return;
+      var t = parseHM(prayerData.timings[pr.key]);
+      if (!t) return;
+      var at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), t.h, t.m);
+      var warn = new Date(at.getTime() - (rem.prayerMinutes || 10) * 60000);
+      var warnHm = pad(warn.getHours()) + ":" + pad(warn.getMinutes());
+      var key = "prayer" + pr.key + localDay();
+      if (warnHm === hm && !firedReminders[key]) {
+        firedReminders[key] = true;
+        notifyUser(pr.bn + " নামাজের সময় ঘনিয়ে এসেছে",
+          num(rem.prayerMinutes || 10) + " মিনিট পর " + pr.bn + " ওয়াক্ত শুরু হবে।");
+      }
+    });
+  }
+}
+function requestNotifyPermission() {
+  if (!window.Notification) {
+    $("remNote").textContent = "এই ব্রাউজারে নোটিফিকেশন নেই — APK-তে রিমাইন্ডার ফোনের নোটিফিকেশন হিসেবে আসবে, আর এখানে অ্যাপ খোলা থাকলে জানানো হবে।";
+    return;
+  }
+  if (Notification.permission === "granted") { $("remNote").textContent = ""; return; }
+  if (Notification.permission === "denied") {
+    $("remNote").textContent = "নোটিফিকেশনের অনুমতি বন্ধ আছে — ব্রাউজারের সেটিংস থেকে এই সাইটের নোটিফিকেশন চালু করুন। APK-তে রিমাইন্ডার ঠিকমতোই আসবে।";
+    return;
+  }
+  Notification.requestPermission().then(function (perm) {
+    $("remNote").textContent = perm === "granted" ? ""
+      : "অনুমতি দেওয়া হয়নি — অ্যাপ খোলা থাকলে এখানেই মনে করিয়ে দেওয়া হবে, APK-তে নোটিফিকেশন আসবে।";
+  }).catch(function () {});
+}
+
+/* ---------------- adhkar routines (Hisnul Muslim) ---------------- */
+function step(arabic, name, meaning, reference, target) {
+  return { arabic: arabic, name: name, meaning: meaning, reference: reference,
+    target: target, motivation: "", preset: false };
+}
+var AYAT_KURSI = step(
+  "اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ۚ لَّهُ مَا فِي السَّمَاوَاتِ وَمَا فِي الْأَرْضِ ۗ مَن ذَا الَّذِي يَشْفَعُ عِندَهُ إِلَّا بِإِذْنِهِ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَيْءٍ مِّنْ عِلْمِهِ إِلَّا بِمَا شَاءَ ۚ وَسِعَ كُرْسِيُّهُ السَّمَاوَاتِ وَالْأَرْضَ ۖ وَلَا يَئُودُهُ حِفْظُهُمَا ۚ وَهُوَ الْعَلِيُّ الْعَظِيمُ",
+  "আয়াতুল কুরসি", "আল্লাহ, তিনি ছাড়া কোনো উপাস্য নেই; তিনি চিরঞ্জীব, সবকিছুর ধারক…",
+  "সূরা বাকারা ২:২৫৫", 1);
+var IKHLAS = step("قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ",
+  "সূরা ইখলাস", "বলুন, তিনি আল্লাহ, এক। আল্লাহ অমুখাপেক্ষী…", "সূরা ইখলাস ১১২ • আবু দাউদ ৫০৮২", 3);
+var FALAQ = step("قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ ۝ مِن شَرِّ مَا خَلَقَ ۝ وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ ۝ وَمِن شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ ۝ وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+  "সূরা ফালাক", "বলুন, আমি আশ্রয় চাই ঊষার রবের কাছে…", "সূরা ফালাক ১১৩ • আবু দাউদ ৫০৮২", 3);
+var NAS = step("قُلْ أَعُوذُ بِرَبِّ النَّاسِ ۝ مَلِكِ النَّاسِ ۝ إِلَٰهِ النَّاسِ ۝ مِن شَرِّ الْوَسْوَاسِ الْخَنَّاسِ ۝ الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ ۝ مِنَ الْجِنَّةِ وَالنَّاسِ",
+  "সূরা নাস", "বলুন, আমি আশ্রয় চাই মানুষের রবের কাছে…", "সূরা নাস ১১৪ • আবু দাউদ ৫০৮২", 3);
+var SAYYIDUL = step(
+  "اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ لَكَ بِذَنْبِي فَاغْفِرْ لِي، فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
+  "সাইয়্যিদুল ইস্তিগফার", "হে আল্লাহ, আপনি আমার রব, আপনি ছাড়া কোনো উপাস্য নেই; আপনি আমাকে সৃষ্টি করেছেন, আমি আপনার বান্দা…",
+  "সহীহ বুখারী ৬৩০৬", 1);
+var ROUTINES = [
+  { id: "morning", title: "সকালের আজকার", desc: "ফজরের পর পড়ুন — হিসনুল মুসলিম",
+    dua: "দোয়া: আল্লাহুম্মা ইন্নি আসআলুকা ইলমান নাফিআন, ওয়া রিজকান ত্বাইয়িবান, ওয়া আমালান মুতাক্বাব্বালান — হে আল্লাহ, আমি আপনার কাছে উপকারী জ্ঞান, পবিত্র রিজিক ও কবুলযোগ্য আমল চাই। (ইবনে মাজাহ ৯২৫)",
+    steps: function () { return [AYAT_KURSI, IKHLAS, FALAQ, NAS, SAYYIDUL,
+      step("سُبْحَانَ اللهِ وَبِحَمْدِهِ", "সুবহানাল্লাহি ওয়া বিহামদিহি",
+        "আল্লাহ পবিত্র, তাঁরই প্রশংসা", "সহীহ মুসলিম ২৬৯২", 100),
+      step("بِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+        "বিসমিল্লাহিল্লাজি লা ইয়াদুররু", "আল্লাহর নামে, যাঁর নামের সঙ্গে আসমান-জমিনের কোনো কিছুই ক্ষতি করতে পারে না; তিনি সর্বশ্রোতা, সর্বজ্ঞ",
+        "আবু দাউদ ৫০৮৮, তিরমিজি ৩৩৮৮", 3),
+      step("رَضِيتُ بِاللهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+        "রাদীতু বিল্লাহি রাব্বা", "আমি আল্লাহকে রব, ইসলামকে দীন ও মুহাম্মদ ﷺ-কে নবী হিসেবে পেয়ে সন্তুষ্ট",
+        "আবু দাউদ ৫০৭২", 3),
+      step("حَسْبِيَ اللهُ لَا إِلَهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+        "হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া", "আল্লাহই আমার জন্য যথেষ্ট, তিনি ছাড়া কোনো উপাস্য নেই; তাঁর ওপরই ভরসা করি, তিনি মহান আরশের রব",
+        "আবু দাউদ ৫০৮১", 7),
+      step("لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+        "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু", "আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই; রাজত্ব ও প্রশংসা তাঁরই, তিনি সবকিছুর ওপর ক্ষমতাবান",
+        "সহীহ বুখারী ৬৪০৩", 100)]; } },
+  { id: "evening", title: "সন্ধ্যার আজকার", desc: "আসর/মাগরিবের আগে পড়ুন — হিসনুল মুসলিম",
+    dua: "দোয়া: রাব্বানা আতিনা ফিদ্দুনিয়া হাসানাহ, ওয়া ফিল আখিরাতি হাসানাহ, ওয়া কিনা আজাবান নার — হে আমাদের রব, দুনিয়া ও আখিরাতে কল্যাণ দিন এবং জাহান্নামের আজাব থেকে রক্ষা করুন। (সূরা বাকারা ২:২০১)",
+    steps: function () { return [AYAT_KURSI, IKHLAS, FALAQ, NAS, SAYYIDUL,
+      step("سُبْحَانَ اللهِ وَبِحَمْدِهِ", "সুবহানাল্লাহি ওয়া বিহামদিহি",
+        "আল্লাহ পবিত্র, তাঁরই প্রশংসা", "সহীহ মুসলিম ২৬৯২", 100),
+      step("بِسْمِ اللهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ",
+        "বিসমিল্লাহিল্লাজি লা ইয়াদুররু", "আল্লাহর নামে, যাঁর নামের সঙ্গে আসমান-জমিনের কোনো কিছুই ক্ষতি করতে পারে না; তিনি সর্বশ্রোতা, সর্বজ্ঞ",
+        "আবু দাউদ ৫০৮৮, তিরমিজি ৩৩৮৮", 3),
+      step("رَضِيتُ بِاللهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا",
+        "রাদীতু বিল্লাহি রাব্বা", "আমি আল্লাহকে রব, ইসলামকে দীন ও মুহাম্মদ ﷺ-কে নবী হিসেবে পেয়ে সন্তুষ্ট",
+        "আবু দাউদ ৫০৭২", 3),
+      step("حَسْبِيَ اللهُ لَا إِلَهَ إِلَّا هُوَ، عَلَيْهِ تَوَكَّلْتُ، وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ",
+        "হাসবিয়াল্লাহু লা ইলাহা ইল্লা হুয়া", "আল্লাহই আমার জন্য যথেষ্ট, তিনি ছাড়া কোনো উপাস্য নেই; তাঁর ওপরই ভরসা করি, তিনি মহান আরশের রব",
+        "আবু দাউদ ৫০৮১", 7)]; } },
+  { id: "after-salah", title: "নামাজের পরের জিকির", desc: "প্রতিটি ফরজ নামাজের পর — ৩৩+৩৩+৩৩",
+    dua: "দোয়া: আল্লাহুম্মা আঈন্নি আলা জিকরিকা ওয়া শুকরিকা ওয়া হুসনি ইবাদাতিক — হে আল্লাহ, আপনার জিকির, শুকরিয়া ও উত্তম ইবাদতে আমাকে সাহায্য করুন। (আবু দাউদ ১৫২২)",
+    steps: function () { return [
+      step("أَسْتَغْفِرُ اللهَ", "আস্তাগফিরুল্লাহ", "আমি আল্লাহর কাছে ক্ষমা চাই", "সহীহ মুসলিম ৫৯১", 3),
+      step("اللَّهُمَّ أَنْتَ السَّلَامُ وَمِنْكَ السَّلَامُ، تَبَارَكْتَ يَا ذَا الْجَلَالِ وَالْإِكْرَامِ",
+        "আল্লাহুম্মা আনতাস সালাম", "হে আল্লাহ, আপনিই শান্তি, আপনার কাছ থেকেই শান্তি; আপনি বরকতময়, হে মহিমা ও সম্মানের অধিকারী",
+        "সহীহ মুসলিম ৫৯১", 1),
+      step("سُبْحَانَ اللهِ", "সুবহানাল্লাহ", "আল্লাহ পবিত্র ও মহিমান্বিত", "সহীহ মুসলিম ৫৯৫", 33),
+      step("الْحَمْدُ لِلَّهِ", "আলহামদুলিল্লাহ", "সমস্ত প্রশংসা আল্লাহর জন্য", "সহীহ মুসলিম ৫৯৫", 33),
+      step("اللهُ أَكْبَرُ", "আল্লাহু আকবার", "আল্লাহ সর্বশ্রেষ্ঠ", "সহীহ মুসলিম ৫৯৫", 33),
+      step("لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+        "লা ইলাহা ইল্লাল্লাহু ওয়াহদাহু লা শারিকা লাহু", "আল্লাহ ছাড়া কোনো উপাস্য নেই, তিনি এক, তাঁর কোনো শরিক নেই; রাজত্ব ও প্রশংসা তাঁরই, তিনি সবকিছুর ওপর ক্ষমতাবান",
+        "সহীহ মুসলিম ৫৯৫", 1)]; } }
+];
+var lastRoutineId = null;
+function renderAdhkar() {
+  $("adhkarList").innerHTML = ROUTINES.map(function (r) {
+    var steps = r.steps();
+    var total = steps.reduce(function (a, s2) { return a + s2.target; }, 0);
+    return '<div class="tcard"><div class="grow"><div class="nm">' + esc(r.title) + "</div>" +
+      '<div class="mt">' + esc(r.desc) + "</div>" +
+      '<div class="mt">' + num(steps.length) + "টি ধাপ  •  মোট " + num(total) + " বার</div></div>" +
+      '<button class="mini-btn" data-routine="' + r.id + '">শুরু করুন</button></div>';
+  }).join("");
+  $("adhkarList").querySelectorAll("[data-routine]").forEach(function (b) {
+    b.addEventListener("click", function () { startRoutine(b.dataset.routine); });
+  });
+}
+function startRoutine(id) {
+  var r = ROUTINES.find(function (x) { return x.id === id; });
+  if (!r) return;
+  lastRoutineId = id;
+  var steps = r.steps().map(function (s2, i) {
+    return Object.assign({}, s2, { id: "routine:" + id + ":" + i });
+  });
+  steps.forEach(function (s2) { prog(s2.id).count = 0; });
+  routineState = { id: id, title: r.title, dua: r.dua, steps: steps, index: 0, counted: 0, timer: null };
+  save(); closeSheets(); render();
+  toast(r.title + " শুরু হয়েছে — ট্যাপ করে গুনুন");
+}
+function updateRoutineBar() {
+  var bar = $("routineBar");
+  if (!bar) return;
+  bar.classList.toggle("show", !!routineState);
+  if (routineState) {
+    $("routineStep").textContent = routineState.title + " — ধাপ " +
+      num(routineState.index + 1) + "/" + num(routineState.steps.length);
+    $("routinePrev").disabled = routineState.index === 0;
+  }
+}
+function advanceRoutine() {
+  if (!routineState) return;
+  clearTimeout(routineState.timer);
+  if (routineState.index >= routineState.steps.length - 1) { finishRoutine(); return; }
+  routineState.index++;
+  render();
+  vibrate([40, 40, 40]);
+}
+function finishRoutine() {
+  var title = routineState.title, dua = routineState.dua, counted = routineState.counted;
+  routineState = null;
+  render();
+  $("routineDoneText").textContent = title + " সম্পূর্ণ হয়েছে — মোট " + num(counted) +
+    " বার পড়া হয়েছে, আজকের হিসাবে যোগ হয়েছে।";
+  $("routineDua").textContent = dua;
+  openSheet("sheet-routine-done");
+  vibrate([80, 60, 160]);
+}
+function exitRoutine(silent) {
+  if (!routineState) return;
+  clearTimeout(routineState.timer);
+  routineState = null;
+  if (!silent) { render(); toast("রুটিন থেকে বের হয়েছেন"); }
+}
+
+/* ---------------- upgrade init ---------------- */
+function initUpgrades() {
+  $("prayerPill").addEventListener("click", function () {
+    renderPrayer(); openSheet("sheet-prayer"); fetchPrayer();
+  });
+  $("adhkarPill").addEventListener("click", function () {
+    renderAdhkar(); openSheet("sheet-adhkar");
+  });
+  $("progressPill").addEventListener("click", function () {
+    renderProgress(); openSheet("sheet-progress");
+  });
+  $("setPrayerBtn").addEventListener("click", function () {
+    renderPrayer(); openSheet("sheet-prayer"); fetchPrayer();
+  });
+  $("citySelect").addEventListener("change", function (e) {
+    state.settings.city = e.target.value; save();
+    prayerData = null; loadPrayerCache(); renderPrayer(); fetchPrayer();
+  });
+  $("geoBtn").addEventListener("click", function () {
+    if (!navigator.geolocation) { toast("এই ডিভাইসে লোকেশন পাওয়া যাচ্ছে না"); return; }
+    toast("লোকেশন নেওয়া হচ্ছে…");
+    navigator.geolocation.getCurrentPosition(function (pos) {
+      state.settings.coords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      state.settings.city = "__loc"; save();
+      prayerData = null; renderPrayer(); fetchPrayer();
+      toast("আপনার লোকেশন অনুযায়ী সময় আনা হচ্ছে");
+    }, function () {
+      toast("লোকেশনের অনুমতি পাওয়া যায়নি — শহর বেছে নিন");
+    }, { timeout: 10000 });
+  });
+  $("remDaily").addEventListener("change", function (e) {
+    state.settings.reminder.daily = e.target.checked; save();
+    if (e.target.checked) { requestNotifyPermission(); toast("প্রতিদিনের জিকির রিমাইন্ডার চালু হয়েছে"); }
+    bridgeDailyReminder();
+  });
+  $("remTime").addEventListener("change", function (e) {
+    if (e.target.value) state.settings.reminder.time = e.target.value;
+    save(); bridgeDailyReminder();
+  });
+  $("remPrayer").addEventListener("change", function (e) {
+    state.settings.reminder.prayer = e.target.checked; save();
+    if (e.target.checked) { requestNotifyPermission(); toast("নামাজের আগে রিমাইন্ডার চালু হয়েছে"); }
+  });
+  $("remPrayerMin").addEventListener("change", function (e) {
+    state.settings.reminder.prayerMinutes = Number(e.target.value) || 10; save();
+  });
+  $("optVolume").addEventListener("change", function (e) {
+    state.settings.volumeCount = e.target.checked; save();
+    toast(e.target.checked ? "ভলিউম বাটনে গণনা চালু হয়েছে" : "ভলিউম বাটনে গণনা বন্ধ হয়েছে");
+  });
+  $("goalSave").addEventListener("click", function () {
+    var v = Math.max(1, Math.min(100000, parseInt($("goalInput").value, 10) || 1000));
+    state.settings.dailyGoal = v; save(); renderProgress(); render();
+    toast("প্রতিদিনের লক্ষ্য " + num(v) + " বার সেভ হয়েছে");
+  });
+  $("routinePrev").addEventListener("click", function () {
+    if (routineState && routineState.index > 0) {
+      clearTimeout(routineState.timer); routineState.index--; render();
+    }
+  });
+  $("routineSkip").addEventListener("click", function () { advanceRoutine(); });
+  $("routineExit").addEventListener("click", function () { exitRoutine(false); });
+  $("routineAgain").addEventListener("click", function () {
+    if (lastRoutineId) startRoutine(lastRoutineId);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "VolumeUp" || e.key === "VolumeDown" ||
+        e.keyCode === 175 || e.keyCode === 174) {
+      e.preventDefault(); volumeCount();
+    }
+  });
+  window.addEventListener("tasbih-volume-count", function () { volumeCount(); });
+  loadPrayerCache();
+  renderPrayer();
+  fetchPrayer();
+  bridgeDailyReminder();
+  setInterval(function () {
+    if (openSheetId === "sheet-prayer") renderPrayer();
+    else updatePrayerPill();
+    checkReminders();
+  }, 1000);
+  /* দিন বদলালে নতুন দিনের সময় আনুন */
+  setInterval(function () {
+    if (prayerData && prayerData.day !== localDay()) fetchPrayer();
+  }, 60000);
+}
+
 /* ---------------- init ---------------- */
 window.addEventListener("resize", render);
+initUpgrades();
 render();
 loadGithubList();
 </script>
