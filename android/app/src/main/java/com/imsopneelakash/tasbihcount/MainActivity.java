@@ -172,8 +172,19 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
+        if (webView != null) {
+            // Let the page close its drawer/sheet first.
+            webView.evaluateJavascript(
+                    "window.__tasbihBack ? window.__tasbihBack() : false",
+                    value -> {
+                        if (!"true".equals(value)) {
+                            if (webView.canGoBack()) {
+                                webView.goBack();
+                            } else {
+                                finish();
+                            }
+                        }
+                    });
         } else {
             super.onBackPressed();
         }

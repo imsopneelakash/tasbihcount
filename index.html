@@ -205,19 +205,67 @@
   .levelbar > div { height: 100%; border-radius: 99px;
     background: linear-gradient(90deg, #c07f3e, #f6c86b); transition: width .5s ease; }
 
-  /* Sheets */
+  /* Side modules: every section slides in from the right as a full-height
+     panel with a sticky header — back (← ফিরে যান) on the left, ✕ close
+     on the right. The module list itself lives in the left drawer. */
   #scrim { position: fixed; inset: 0; background: #000000aa; z-index: 20; display: none; }
   #scrim.show { display: block; }
-  .sheet { position: fixed; left: 50%; transform: translate(-50%, 105%); bottom: 0; z-index: 21;
-    width: min(560px, 100%); max-height: 88dvh; overflow-y: auto;
-    background: #1d1308; border: 1px solid #e8b64c33; border-bottom: 0;
-    border-radius: 22px 22px 0 0; padding: 10px 18px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+  .sheet { position: fixed; right: 0; top: 0; bottom: 0; z-index: 21;
+    width: min(560px, 100%); height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+    background: #1d1308; border-left: 1px solid #e8b64c33;
+    box-shadow: -18px 0 44px #00000099;
+    padding: 0 18px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translateX(105%);
     transition: transform .32s cubic-bezier(.3,1,.4,1); }
-  .sheet.show { transform: translate(-50%, 0); }
-  .grab { width: 44px; height: 5px; border-radius: 99px; background: #ffffff33; margin: 2px auto 12px; }
+  .sheet.show { transform: translateX(0); }
+  @media (min-width: 640px) { .sheet { border-radius: 22px 0 0 22px; } }
+  .module-head { position: sticky; top: 0; z-index: 3; display: flex; align-items: center;
+    justify-content: space-between; gap: 10px; margin: 0 -18px 14px;
+    padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 10px;
+    background: #1d1308f2; backdrop-filter: blur(8px);
+    border-bottom: 1px solid #e8b64c26; }
+  .back-btn { display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+    border: 1px solid #e8b64c66; background: #00000044; color: #ffe9c4;
+    border-radius: 999px; padding: 8px 16px 8px 12px; font-size: .98rem; font-weight: 600; }
+  .back-btn:active { background: #e8b64c33; }
   .sheet h2 { margin: 0 0 4px; font-size: 1.3rem; color: #ffe9c4; }
   .sheet .sub { margin: 0 0 14px; color: #c9ab7c; font-size: .92rem; }
-  .sheet .close-x { position: absolute; top: 14px; right: 14px; }
+  .sheet .close-x { position: static; flex: none; }
+
+  /* Left navigation drawer (app operations menu) */
+  #sideDrawer { position: fixed; left: 0; top: 0; bottom: 0; z-index: 23;
+    width: min(332px, 88vw); height: 100dvh; overflow-y: auto; overscroll-behavior: contain;
+    background: linear-gradient(180deg, #2a1c05 0%, #1d1308 34%, #170f06 100%);
+    border-right: 1px solid #e8b64c3d; box-shadow: 18px 0 44px #00000099;
+    padding: calc(16px + env(safe-area-inset-top, 0px)) 14px
+      calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    transform: translateX(-105%);
+    transition: transform .3s cubic-bezier(.3,1,.4,1); }
+  #sideDrawer.show { transform: translateX(0); }
+  .drawer-head { display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 10px; padding: 2px 4px 14px; border-bottom: 1px solid #e8b64c26; margin-bottom: 10px; }
+  .drawer-title { font-size: 1.45rem; font-weight: 700; color: #f6c86b; line-height: 1.25; }
+  .drawer-version { color: #c9ab7c; font-size: .85rem; margin-top: 1px; }
+  .drawer-item { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    background: none; border: 1px solid transparent; border-radius: 14px;
+    padding: 10px 10px; color: #fff3da; min-height: 56px; }
+  .drawer-item:active { background: #ffffff14; }
+  .drawer-item.active { background: #e8b64c26; border-color: #e8b64c66; }
+  .drawer-item .d-icon { width: 40px; height: 40px; flex: none; border-radius: 50%;
+    display: grid; place-items: center; border: 1px solid #e8b64c44;
+    background: #00000044; color: #f6c86b; }
+  .drawer-item.active .d-icon { background: #e8b64c; color: #2a1c05; }
+  .drawer-item .d-grow { flex: 1; min-width: 0; }
+  .drawer-item .d-label { font-size: 1.02rem; font-weight: 600; line-height: 1.3; }
+  .drawer-item .d-sub { color: #c9ab7c; font-size: .82rem; line-height: 1.35;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .drawer-item .d-chev { color: #c9ab7c; flex: none; }
+  .drawer-sep { height: 1px; background: #e8b64c26; margin: 10px 6px; }
+  #nextPrayerLine { position: relative; z-index: 5; display: none; margin: 2px auto 0;
+    background: none; border: 0; color: #d9bc8a; font-size: .88rem; padding: 4px 10px;
+    min-height: 32px; }
+  #nextPrayerLine.show { display: block; }
+  #nextPrayerLine b { color: #f6c86b; font-weight: 600; }
 
   .tcard { display: flex; gap: 12px; align-items: center; width: 100%; text-align: left;
     background: #ffffff0d; border: 1px solid #ffffff1a; border-radius: 16px; padding: 12px 14px;
@@ -298,12 +346,8 @@
     .bokeh, .flame, #bridgeZone.bloomed .flower, #bridgeZone.bloomed #walker,
     #pointsFloat.show, #updateBanner.show, #newTasbihBanner.show { animation: none; }
     #pointsFloat.show { opacity: 1; transform: translate(-50%, 0); }
-    .bead, #walker, .sheet, .flame, .flower, #flameGlow { transition: none; }
+    .bead, #walker, .sheet, #sideDrawer, .flame, .flower, #flameGlow { transition: none; }
   }
-  #pillbar { position: relative; z-index: 5; display: flex; gap: 6px; justify-content: center;
-    flex-wrap: wrap; padding: 6px 10px 8px; }
-  .pill { border: 1px solid #e8b64c55; background: #00000055; color: #ffe9c4; border-radius: 999px;
-    padding: 6px 9px; font-size: .82rem; white-space: nowrap; min-height: 36px; backdrop-filter: blur(4px); }
   #listenRow { display: flex; gap: 8px; justify-content: center; margin-top: 8px;
     position: relative; z-index: 5; flex-wrap: wrap; }
   .listen-btn { display: inline-flex; align-items: center; gap: 6px;
@@ -360,7 +404,6 @@
   .dua-translit { font-size: 1.08rem; font-weight: 600; color: #fff3da; line-height: 1.6; }
   .dua-meaning { color: #e8d5b5; line-height: 1.65; margin-top: 6px; }
   .dua-ref { color: #c9ab7c; font-size: .9rem; margin-top: 10px; }
-  .pill:active { background: #ffffff22; }
   #routineBar { display: none; position: relative; z-index: 6; margin: 8px auto 0; max-width: 430px;
     background: #2a1c05cc; border: 1px solid #e8b64c66; border-radius: 16px; padding: 8px 12px;
     align-items: center; gap: 8px; backdrop-filter: blur(6px); }
@@ -394,6 +437,7 @@
   #widget { display: none; }
   html[data-hatch-view="widget"] body { background: transparent; padding: 0; }
   html[data-hatch-view="widget"] #stage, html[data-hatch-view="widget"] .sheet,
+  html[data-hatch-view="widget"] #sideDrawer,
   html[data-hatch-view="widget"] #scrim, html[data-hatch-view="widget"] #toast { display: none !important; }
   html[data-hatch-view="widget"] #widget { display: flex; flex-direction: column; justify-content: center;
     height: 100dvh; padding: 16px 24px; text-align: center; color: #fff8ec;
@@ -421,8 +465,8 @@
   <div id="beads"></div>
 
   <header>
-    <button class="icon-btn" id="libBtn" aria-label="তসবিহর তালিকা">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg>
+    <button class="icon-btn" id="menuBtn" aria-label="সাইড মেনু — সব মডিউল" aria-haspopup="true">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <div id="refLine"></div>
     <span id="adminBadge">সুপার এডমিন</span>
@@ -431,14 +475,7 @@
     </button>
   </header>
 
-  <nav id="pillbar" aria-label="নামাজ, আজকার, কিবলা, রমজান, দোয়া ও অগ্রগতি">
-    <button class="pill" id="prayerPill">নামাজের সময়</button>
-    <button class="pill" id="adhkarPill">আজকার ও রুটিন</button>
-    <button class="pill" id="qiblaPill">কিবলা</button>
-    <button class="pill" id="ramadanPill">রমজান</button>
-    <button class="pill" id="duaPill">দোয়ার সংগ্রহ</button>
-    <button class="pill" id="progressPill">আমার অগ্রগতি</button>
-  </nav>
+  <button id="nextPrayerLine" aria-label="নামাজের সময় দেখুন"></button>
   <div id="routineBar">
     <span class="rstep" id="routineStep"></span>
     <button class="mini-btn" id="routinePrev">আগের</button>
@@ -514,12 +551,80 @@
 <section id="widget" aria-label="তসবিহ">
   <p id="wArabic"></p><p id="wName"></p><p id="wCount"></p><p id="wToday"></p>
 </section>
+<!-- Side navigation drawer: all modules live here, opened with ☰ -->
+<nav id="sideDrawer" aria-label="সাইড মেনু — সব মডিউল">
+  <div class="drawer-head">
+    <div>
+      <div class="drawer-title">তসবিহ</div>
+      <div class="drawer-version" id="drawerVersion"></div>
+    </div>
+    <button class="icon-btn" id="drawerClose" aria-label="মেনু বন্ধ করুন">✕</button>
+  </div>
+  <button class="drawer-item" data-module="home">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5M6 10v9h12v-9"/></svg></span>
+    <span class="d-grow"><span class="d-label">তসবিহ</span><span class="d-sub" style="display:block">হোম — গণনার স্ক্রিন</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="prayer">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span>
+    <span class="d-grow"><span class="d-label">নামাজের সময়</span><span class="d-sub" id="drawerPrayerSub" style="display:block">ওয়াক্তের সময়সূচি</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="adhkar">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h13a1 1 0 0 1 1 1v15H6a1 1 0 0 1-1-1zM5 17a1 1 0 0 1 1-1h13M9 8h6"/></svg></span>
+    <span class="d-grow"><span class="d-label">আজকার ও রুটিন</span><span class="d-sub" style="display:block">সকাল-সন্ধ্যার জিকির ও রুটিন</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="qibla">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span>
+    <span class="d-grow"><span class="d-label">কিবলা</span><span class="d-sub" style="display:block">কম্পাসে কিবলার দিক</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="ramadan">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z"/></svg></span>
+    <span class="d-grow"><span class="d-label">রমজান</span><span class="d-sub" style="display:block">সেহরি, ইফতার ও তারাবি</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="duas">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6c-1.8-1.6-4.2-2-7-2v14c2.8 0 5.2.4 7 2 1.8-1.6 4.2-2 7-2V4c-2.8 0-5.2.4-7 2Zm0 0v14"/></svg></span>
+    <span class="d-grow"><span class="d-label">দোয়ার সংগ্রহ</span><span class="d-sub" style="display:block">হিসনুল মুসলিমের দোয়া</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="progress">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2" transform="translate(-1 0)"/></svg></span>
+    <span class="d-grow"><span class="d-label">আমার অগ্রগতি</span><span class="d-sub" style="display:block">Streak, লক্ষ্য ও সাপ্তাহিক হিসাব</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <div class="drawer-sep"></div>
+  <button class="drawer-item" data-module="library">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg></span>
+    <span class="d-grow"><span class="d-label">তসবিহর তালিকা</span><span class="d-sub" style="display:block">তালিকা থেকে বেছে গুনুন</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="suggest">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span>
+    <span class="d-grow"><span class="d-label">সাজেশন দিন</span><span class="d-sub" style="display:block">রেফারেন্সসহ নতুন তসবিহর সাজেশন</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="settings">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span>
+    <span class="d-grow"><span class="d-label">সেটিংস</span><span class="d-sub" style="display:block">শব্দ, ভাইব্রেশন, ব্যাকআপ</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+  <button class="drawer-item" data-module="admin">
+    <span class="d-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></span>
+    <span class="d-grow"><span class="d-label">সুপার এডমিন</span><span class="d-sub" id="drawerAdminSub" style="display:block">পিন দিয়ে ঢুকুন</span></span>
+    <svg class="d-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>
+  </button>
+</nav>
 <div id="scrim"></div>
 
 <!-- Library -->
 <section class="sheet" id="sheet-library" aria-label="তসবিহর তালিকা">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>তসবিহর তালিকা</h2>
   <p class="sub" id="libSub"></p>
   <div id="libList"></div>
@@ -530,8 +635,10 @@
 
 <!-- Settings -->
 <section class="sheet" id="sheet-settings" aria-label="সেটিংস">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>সেটিংস</h2>
   <p class="sub">শব্দ, ভাইব্রেশন ও সংখ্যার ধরন</p>
   <div class="set-row">
@@ -578,8 +685,10 @@
 
 <!-- PIN -->
 <section class="sheet" id="sheet-pin" aria-label="সুপার এডমিন পিন">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2 id="pinTitle">সুপার এডমিন</h2>
   <p class="sub" id="pinSub"></p>
   <div id="pinFields"></div>
@@ -592,8 +701,10 @@
 
 <!-- Tasbih form (admin) -->
 <section class="sheet" id="sheet-form" aria-label="তসবিহ যোগ বা এডিট">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2 id="formTitle">নতুন তসবিহ</h2>
   <p class="sub">শুধু সুপার এডমিন যোগ, এডিট ও ডিলিট করতে পারেন। সেভের পর আপডেট করা data/tasbih.json তৈরি হবে — GitHub রিপোজিটরিতে কমিট করলেই সবার জন্য চালু হবে।</p>
   <label class="f">আরবি লেখা <span class="req">*</span></label>
@@ -617,8 +728,10 @@
 
 <!-- Suggest -->
 <section class="sheet" id="sheet-suggest" aria-label="তসবিহর সাজেশন">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>তসবিহর সাজেশন দিন</h2>
   <p class="sub">সঠিক রেফারেন্সসহ পাঠান — সাজেশন GitHub Issue হিসেবে যাবে (GitHub অ্যাকাউন্ট লাগবে)। সুপার এডমিন যাচাই করে অনুমোদন দিলে তালিকায় যোগ হবে। রেফারেন্স ছাড়া সাজেশন পাঠানো যাবে না।</p>
   <label class="f">আরবি লেখা <span class="req">*</span></label>
@@ -645,8 +758,10 @@
 
 <!-- Suggestions review (admin) -->
 <section class="sheet" id="sheet-suggestions" aria-label="সাজেশন যাচাই">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>সাজেশন যাচাই করুন</h2>
   <p class="sub">GitHub-এ আসা সাজেশন Issue গুলো। অনুমোদন দিলে আপডেট করা data/tasbih.json তৈরি হবে — রিপোজিটরিতে কমিট করে Issue বন্ধ করে দিন।</p>
   <div id="sugList"></div>
@@ -654,8 +769,10 @@
 
 <!-- Export tasbih.json (admin) -->
 <section class="sheet" id="sheet-export" aria-label="tasbih.json এক্সপোর্ট">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>GitHub-এ প্রকাশ করুন</h2>
   <p class="sub">নিচের লেখাটাই আপডেট করা <b>data/tasbih.json</b>। GitHub রিপোজিটরিতে ফাইলটা এডিট করে পুরো লেখা বসিয়ে কমিট করলেই ওয়েব ও অ্যাপ — দুই জায়গাতেই নতুন তালিকা চালু হবে। কমিট না করা পর্যন্ত বদল শুধু এই ডিভাইসেই দেখা যাবে।</p>
   <textarea class="inp" id="exportJson" readonly style="min-height:180px;font-family:monospace;font-size:.8rem;direction:ltr;text-align:left"></textarea>
@@ -668,7 +785,10 @@
 
 <!-- Confirm -->
 <section class="sheet" id="sheet-confirm" aria-label="নিশ্চিত করুন">
-  <div class="grab"></div>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2 id="confirmTitle">নিশ্চিত করুন</h2>
   <p class="sub" id="confirmText" style="font-size:1rem;color:#e8d5b5"></p>
   <div class="form-actions">
@@ -679,8 +799,10 @@
 
 <!-- Prayer times -->
 <section class="sheet" id="sheet-prayer" aria-label="নামাজের সময়">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>নামাজের সময়</h2>
   <p class="sub" id="prayerDateLine"></p>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
@@ -712,8 +834,10 @@
 
 <!-- Adhkar -->
 <section class="sheet" id="sheet-adhkar" aria-label="আজকার ও রুটিন">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>আজকার ও রুটিন</h2>
   <p class="sub">হিসনুল মুসলিমের সকাল-সন্ধ্যার আজকার ও নামাজের পরের জিকির — একের পর এক ধাপে ধাপে, টার্গেট পূর্ণ হলে নিজে নিজে পরের ধাপে যাবে। গণনা আজকের মোট হিসাবেও যোগ হবে।</p>
   <div id="adhkarList"></div>
@@ -721,7 +845,10 @@
 
 <!-- Routine done -->
 <section class="sheet" id="sheet-routine-done" aria-label="রুটিন সম্পূর্ণ">
-  <div class="grab"></div>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>আলহামদুলিল্লাহ!</h2>
   <p class="sub" id="routineDoneText" style="font-size:1rem;color:#e8d5b5"></p>
   <div class="note" id="routineDua" style="font-size:1rem"></div>
@@ -733,8 +860,10 @@
 
 <!-- Progress -->
 <section class="sheet" id="sheet-progress" aria-label="আমার অগ্রগতি">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>আমার অগ্রগতি</h2>
   <p class="sub">Streak, প্রতিদিনের লক্ষ্য ও সাপ্তাহিক হিসাব</p>
   <div id="progressBody"></div>
@@ -747,8 +876,10 @@
 
 <!-- Qibla compass -->
 <section class="sheet" id="sheet-qibla" aria-label="কিবলা কম্পাস">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>কিবলা কম্পাস</h2>
   <p class="sub" id="qiblaPlace"></p>
   <div id="compassWrap">
@@ -768,8 +899,10 @@
 
 <!-- Ramadan -->
 <section class="sheet" id="sheet-ramadan" aria-label="রমজান">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>রমজান</h2>
   <p class="sub" id="ramadanDateLine"></p>
   <div id="ramadanBody"></div>
@@ -780,8 +913,10 @@
 
 <!-- Dua collection -->
 <section class="sheet" id="sheet-duas" aria-label="দোয়ার সংগ্রহ">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>দোয়ার সংগ্রহ</h2>
   <p class="sub">হিসনুল মুসলিম থেকে প্রতিদিনের দোয়া — বিষয় বেছে নিন, দোয়ায় চাপ দিলে আরবি, উচ্চারণ, অর্থ ও রেফারেন্সসহ খুলবে</p>
   <div class="chip-row" id="duaCats"></div>
@@ -790,8 +925,10 @@
 
 <!-- Dua detail -->
 <section class="sheet" id="sheet-dua-detail" aria-label="দোয়া">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2 id="duaTitle"></h2>
   <p class="dua-arabic" id="duaArabic"></p>
   <p class="dua-translit" id="duaTranslit"></p>
@@ -805,8 +942,10 @@
 
 <!-- Share card preview -->
 <section class="sheet" id="sheet-card" aria-label="শেয়ার কার্ড">
-  <div class="grab"></div>
-  <button class="icon-btn close-x" data-close aria-label="বন্ধ করুন">✕</button>
+  <div class="module-head">
+    <button class="back-btn" data-back aria-label="পেছনে ফিরে যান"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>ফিরে যান</span></button>
+    <button class="icon-btn close-x" data-close-all aria-label="বন্ধ করে মূল স্ক্রিনে যান">✕</button>
+  </div>
   <h2>শেয়ার কার্ড</h2>
   <p class="sub" id="cardSub">কার্ড তৈরি হয়েছে — গ্যালারিতে সেভ করুন অথবা সরাসরি শেয়ার করুন</p>
   <img id="cardImg" alt="তসবিহর শেয়ার কার্ডের ছবি">
@@ -837,8 +976,8 @@
 <script>
 "use strict";
 /* ---------------- constants ---------------- */
-var APP_VERSION = "1.4";
-var APP_VERSION_CODE = 5;
+var APP_VERSION = "1.5";
+var APP_VERSION_CODE = 6;
 var MATERIALS = [
   { name: "গাঢ় কাঠ", light: "#c08a5a", base: "#6b3f22", dark: "#331c0c", seg: "#8a5a33" },
   { name: "কুকা কাঠ", light: "#eab27a", base: "#a8642c", dark: "#54300f", seg: "#c07f3e" },
@@ -1443,26 +1582,167 @@ $("resetBtn").addEventListener("click", function () {
     function () { prog(active().id).count = 0; save(); render(); toast("রিসেট হয়েছে"); });
 });
 
-/* ---------------- sheets ---------------- */
+/* ---------------- side drawer + side modules ----------------
+   Navigation model (like a professional app): ☰ opens the left drawer
+   listing every module; a module slides in from the right as a
+   full-height panel. Its header has ← ফিরে যান (back one step — to the
+   previous module if nested, e.g. dua detail → dua list, otherwise to
+   the main counting screen) and ✕ (close straight to the main screen).
+   window.__tasbihBack() lets the Android wrapper route the hardware
+   back button here first: it returns true when it closed something. */
 var openSheetId = null;
-function openSheet(id) {
-  closeSheets(true);
-  openSheetId = id;
+var sheetStack = [];
+var drawerOpen = false;
+var activeModule = "home";
+var SHEET_MODULE = {
+  "sheet-prayer": "prayer", "sheet-adhkar": "adhkar", "sheet-qibla": "qibla",
+  "sheet-ramadan": "ramadan", "sheet-duas": "duas", "sheet-dua-detail": "duas",
+  "sheet-progress": "progress", "sheet-library": "library",
+  "sheet-suggest": "suggest", "sheet-settings": "settings",
+  "sheet-pin": "admin", "sheet-form": "admin", "sheet-suggestions": "admin",
+  "sheet-export": "admin", "sheet-routine-done": "adhkar"
+};
+function refreshDrawer() {
+  document.querySelectorAll(".drawer-item").forEach(function (b) {
+    b.classList.toggle("active", b.dataset.module === activeModule);
+  });
+  $("drawerVersion").textContent = "সংস্করণ " + num(APP_VERSION);
+  $("drawerAdminSub").textContent = admin
+    ? "সুপার এডমিন মোড চালু আছে"
+    : (pinHash() ? "পিন দিয়ে ঢুকুন" : "পিন সেট করুন");
+  if (typeof updateNextPrayer === "function") updateNextPrayer();
+}
+function openDrawer() {
+  refreshDrawer();
+  drawerOpen = true;
   $("scrim").classList.add("show");
-  $(id).classList.add("show");
+  $("sideDrawer").classList.add("show");
+  $("sideDrawer").inert = false;
   placeToast();
 }
-function closeSheets(keepScrim) {
+function closeDrawer() {
+  drawerOpen = false;
+  $("sideDrawer").classList.remove("show");
+  $("sideDrawer").inert = true;
+  if (!openSheetId) $("scrim").classList.remove("show");
+  placeToast();
+}
+function showSheet(id, keepScroll) {
+  document.querySelectorAll(".sheet").forEach(function (s) {
+    s.classList.remove("show"); s.inert = true;
+  });
+  openSheetId = id;
+  if (SHEET_MODULE[id]) activeModule = SHEET_MODULE[id];
+  $("scrim").classList.add("show");
+  var el = $(id);
+  el.classList.add("show");
+  el.inert = false;
+  if (!keepScroll) el.scrollTop = 0;
+  refreshDrawer();
+  placeToast();
+}
+function openSheet(id) {
+  if (openSheetId && openSheetId !== id) sheetStack.push(openSheetId);
+  if (drawerOpen) closeDrawer();
   stopSpeak();
-  document.querySelectorAll(".sheet").forEach(function (s) { s.classList.remove("show"); });
-  if (!keepScrim) $("scrim").classList.remove("show");
+  showSheet(id, false);
+}
+function closeSheets() {
+  stopSpeak();
+  sheetStack = [];
+  drawerOpen = false;
+  $("sideDrawer").classList.remove("show");
+  $("sideDrawer").inert = true;
+  document.querySelectorAll(".sheet").forEach(function (s) {
+    s.classList.remove("show"); s.inert = true;
+  });
+  $("scrim").classList.remove("show");
   openSheetId = null;
+  activeModule = "home";
+  refreshDrawer();
   placeToast();
 }
-$("scrim").addEventListener("click", function () { closeSheets(); });
-document.querySelectorAll("[data-close]").forEach(function (b) {
+function goBack() {
+  if (drawerOpen) { closeDrawer(); return true; }
+  if (!openSheetId) return false;
+  stopSpeak();
+  var prev = sheetStack.pop();
+  if (prev) {
+    showSheet(prev, true);
+    /* a city/location change in prayer times moves the qibla too */
+    if (prev === "sheet-qibla" && typeof renderQibla === "function") renderQibla();
+  } else {
+    closeSheets();
+  }
+  return true;
+}
+window.__tasbihBack = function () { return goBack(); };
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") goBack();
+});
+$("scrim").addEventListener("click", function () {
+  if (drawerOpen) closeDrawer(); else closeSheets();
+});
+document.querySelectorAll("[data-back]").forEach(function (b) {
+  b.addEventListener("click", function () { goBack(); });
+});
+document.querySelectorAll("[data-close-all]").forEach(function (b) {
   b.addEventListener("click", function () { closeSheets(); });
 });
+/* In-page বাতিল / বন্ধ করুন buttons step back one module, like ←. */
+document.querySelectorAll("[data-close]").forEach(function (b) {
+  b.addEventListener("click", function () { goBack(); });
+});
+$("menuBtn").addEventListener("click", function () { openDrawer(); });
+$("drawerClose").addEventListener("click", function () { closeDrawer(); });
+document.querySelectorAll(".drawer-item").forEach(function (b) {
+  b.addEventListener("click", function () {
+    var m = b.dataset.module;
+    closeDrawer();
+    if (m === "home") { closeSheets(); }
+    else if (m === "prayer") { renderPrayer(); openSheet("sheet-prayer"); fetchPrayer(); }
+    else if (m === "adhkar") { renderAdhkar(); openSheet("sheet-adhkar"); }
+    else if (m === "qibla") { openQibla(); }
+    else if (m === "ramadan") { renderRamadan(); openSheet("sheet-ramadan"); }
+    else if (m === "duas") { renderDuas(); openSheet("sheet-duas"); }
+    else if (m === "progress") { renderProgress(); openSheet("sheet-progress"); }
+    else if (m === "library") { renderLibrary(); openSheet("sheet-library"); }
+    else if (m === "suggest") { openSuggest(); }
+    else if (m === "settings") { renderSettings(); openSheet("sheet-settings"); }
+    else if (m === "admin") {
+      if (admin) {
+        renderSettings(); openSheet("sheet-settings");
+        activeModule = "admin"; refreshDrawer();
+      } else {
+        openPin(pinHash() ? "unlock" : "setup");
+      }
+    }
+  });
+});
+/* Closed drawer/modules stay off-canvas and out of the tab order. */
+$("sideDrawer").inert = true;
+document.querySelectorAll(".sheet").forEach(function (s) { s.inert = true; });
+refreshDrawer();
+/* Swipe the drawer left to close it; swipe a module right to go back. */
+(function () {
+  var startX = null, startY = null;
+  function track(el, onSwipe) {
+    el.addEventListener("touchstart", function (e) {
+      startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    }, { passive: true });
+    el.addEventListener("touchend", function (e) {
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      startX = startY = null;
+      if (Math.abs(dy) < 60) onSwipe(dx);
+    }, { passive: true });
+  }
+  track($("sideDrawer"), function (dx) { if (dx < -60) closeDrawer(); });
+  document.querySelectorAll(".sheet").forEach(function (s) {
+    track(s, function (dx) { if (dx > 90) goBack(); });
+  });
+})();
 var confirmCb = null;
 function confirmSheet(title, text, cb, yesLabel) {
   $("confirmTitle").textContent = title;
@@ -1518,7 +1798,6 @@ function renderLibrary() {
     });
   });
 }
-$("libBtn").addEventListener("click", function () { renderLibrary(); openSheet("sheet-library"); });
 $("libSuggestBtn").addEventListener("click", function () { openSuggest(); });
 $("suggestBtn").addEventListener("click", function () { openSuggest(); });
 $("libAddBtn").addEventListener("click", function () { openForm(null); });
@@ -2548,7 +2827,7 @@ function renderPrayer() {
     $("prayerCountdown").textContent = "";
     $("prayerList").innerHTML = '<p class="sub">নামাজের সময় আনা হচ্ছে… ইন্টারনেট না থাকলে পরে আবার চেষ্টা করুন।</p>';
     $("prayerNote").textContent = geoNote;
-    updatePrayerPill();
+    updateNextPrayer();
     return;
   }
   var hijri = prayerData.hijri;
@@ -2570,15 +2849,29 @@ function renderPrayer() {
   $("prayerNote").textContent = geoNote || ((prayerFromCache || prayerData.day !== localDay())
     ? "অফলাইন — " + bnDate(prayerData.day || localDay()) + "-এর সেভ করা সময় দেখানো হচ্ছে। ইন্টারনেট পেলে নিজে নিজে আপডেট হবে।"
     : "");
-  updatePrayerPill();
+  updateNextPrayer();
 }
-function updatePrayerPill() {
-  var pill = $("prayerPill");
-  if (!pill) return;
-  var np = nextPrayer();
-  pill.textContent = np
-    ? np.prayer.bn + " " + fmt12(prayerData.timings[np.prayer.key], np.prayer.period).split(" ")[0]
-    : "নামাজের সময়";
+/* Next-prayer glance: a small text line under the reference on the main
+   screen (tap → prayer module) and the subtitle of the drawer's
+   নামাজের সময় row. Hidden until prayer times are known. */
+function updateNextPrayer() {
+  var line = $("nextPrayerLine"), sub = $("drawerPrayerSub");
+  var np = (typeof prayerData !== "undefined" && prayerData) ? nextPrayer() : null;
+  if (!np) {
+    if (line) line.classList.remove("show");
+    if (sub) sub.textContent = "ওয়াক্তের সময়সূচি";
+    return;
+  }
+  var time = fmt12(prayerData.timings[np.prayer.key], np.prayer.period);
+  var sec = Math.max(0, Math.floor((np.at - new Date()) / 1000));
+  var h = Math.floor(sec / 3600), m = Math.floor(sec % 3600 / 60);
+  var left = h > 0 ? num(h) + " ঘণ্টা " + num(m) + " মিনিট" : num(m) + " মিনিট";
+  if (line) {
+    line.innerHTML = "পরের ওয়াক্ত: <b>" + esc(np.prayer.bn) + " " + esc(time) +
+      "</b> • বাকি " + esc(left);
+    line.classList.add("show");
+  }
+  if (sub) sub.textContent = "পরের ওয়াক্ত: " + np.prayer.bn + " " + time;
 }
 function notifyUser(title, body) {
   try {
@@ -2755,7 +3048,12 @@ function startRoutine(id) {
     return Object.assign({}, s2, { id: "routine:" + id + ":" + i });
   });
   steps.forEach(function (s2) { prog(s2.id).count = 0; });
-  routineState = { id: id, title: r.title, dua: r.dua, steps: steps, index: 0, counted: 0, timer: null };
+  /* remember which module the routine was started from, so বের হোন /
+     back from the done screen returns to that list (আজকার / রমজান) */
+  var origin = (openSheetId === "sheet-adhkar" || openSheetId === "sheet-ramadan")
+    ? openSheetId : null;
+  routineState = { id: id, title: r.title, dua: r.dua, steps: steps, index: 0,
+    counted: 0, timer: null, origin: origin };
   save(); closeSheets(); render();
   toast(r.title + " শুরু হয়েছে — ট্যাপ করে গুনুন");
 }
@@ -2780,11 +3078,13 @@ function advanceRoutine() {
 }
 function finishRoutine() {
   var title = routineState.title, dua = routineState.dua, counted = routineState.counted;
+  var origin = routineState.origin;
   routineState = null;
   render();
   $("routineDoneText").textContent = title + " সম্পূর্ণ হয়েছে — মোট " + num(counted) +
     " বার পড়া হয়েছে, আজকের হিসাবে যোগ হয়েছে।";
   $("routineDua").textContent = dua;
+  if (origin) sheetStack = [origin];
   openSheet("sheet-routine-done");
   vibrate([80, 60, 160]);
 }
@@ -3606,21 +3906,8 @@ function shareCardImage() {
 
 /* ---------------- upgrade init ---------------- */
 function initUpgrades() {
-  $("prayerPill").addEventListener("click", function () {
+  $("nextPrayerLine").addEventListener("click", function () {
     renderPrayer(); openSheet("sheet-prayer"); fetchPrayer();
-  });
-  $("adhkarPill").addEventListener("click", function () {
-    renderAdhkar(); openSheet("sheet-adhkar");
-  });
-  $("progressPill").addEventListener("click", function () {
-    renderProgress(); openSheet("sheet-progress");
-  });
-  $("qiblaPill").addEventListener("click", function () { openQibla(); });
-  $("ramadanPill").addEventListener("click", function () {
-    renderRamadan(); openSheet("sheet-ramadan");
-  });
-  $("duaPill").addEventListener("click", function () {
-    renderDuas(); openSheet("sheet-duas");
   });
   $("listenBtn").addEventListener("click", function () {
     speakArabic(active().arabic, $("listenBtn"));
@@ -3657,7 +3944,7 @@ function initUpgrades() {
     startRoutine("tarawih");
   });
   $("duaBackBtn").addEventListener("click", function () {
-    stopSpeak(); renderDuas(); openSheet("sheet-duas");
+    renderDuas(); goBack();
   });
   $("duaListenBtn").addEventListener("click", function () {
     if (currentDua) speakArabic(currentDua.arabic, $("duaListenBtn"));
@@ -3764,7 +4051,12 @@ function initUpgrades() {
     }
   });
   $("routineSkip").addEventListener("click", function () { advanceRoutine(); });
-  $("routineExit").addEventListener("click", function () { exitRoutine(false); });
+  $("routineExit").addEventListener("click", function () {
+    var origin = routineState && routineState.origin;
+    exitRoutine(false);
+    if (origin === "sheet-adhkar") { renderAdhkar(); openSheet("sheet-adhkar"); }
+    else if (origin === "sheet-ramadan") { renderRamadan(); openSheet("sheet-ramadan"); }
+  });
   $("routineAgain").addEventListener("click", function () {
     if (lastRoutineId) startRoutine(lastRoutineId);
   });
@@ -3781,7 +4073,7 @@ function initUpgrades() {
   bridgeDailyReminder();
   setInterval(function () {
     if (openSheetId === "sheet-prayer") renderPrayer();
-    else updatePrayerPill();
+    else updateNextPrayer();
     if (openSheetId === "sheet-ramadan") tickRamadan();
     checkReminders();
   }, 1000);
